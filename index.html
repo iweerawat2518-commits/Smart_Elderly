@@ -35,6 +35,18 @@ h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.3}
 .auth-card h1{text-align:center;font-size:22px;color:var(--brand-dark);letter-spacing:.3px}
 .auth-card .sub{text-align:center;color:var(--ink-2);font-size:14px;margin:4px 0 22px}
 .auth-foot{text-align:center;color:var(--ink-3);font-size:12px;margin-top:18px}
+/* v1.5 หน้าเข้าสู่ระบบ/ตั้งรหัสผ่าน: ตัวอักษรใหญ่ ปุ่มใหญ่ สำหรับ อสม. บนโทรศัพท์มือถือ */
+.auth-card .field label{font-size:16px;font-weight:600}
+.auth-card .inp{font-size:18px;min-height:48px}
+.auth-card .btn.block{font-size:17px;min-height:50px}
+.auth-card .help{font-size:14px;line-height:1.6}
+.auth-card .ferr{font-size:14px}
+.auth-steps{margin:0 0 16px;padding:10px 14px 10px 32px;background:var(--soft,#f0fdf4);border-radius:10px;font-size:14.5px;line-height:1.8}
+/* v1.5 รหัสผ่านชั่วคราวและบัตร */
+.pw-mono{font-family:Consolas,'Courier New',monospace;font-size:20px;letter-spacing:2px;font-weight:700}
+.handover-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.handover-row .who{flex:1 1 220px;min-width:0}
+.handover-row .pwbox{flex:0 0 auto;min-width:190px}
 .pw-wrap{position:relative}.pw-wrap .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--ink-3);padding:6px}
 /* ---------- Layout ---------- */
 .app{display:flex;min-height:100%}
@@ -378,7 +390,10 @@ const L = {
   refStatus: { SENT: 'ส่งต่อแล้ว', RECEIVED: 'ปลายทางรับแล้ว', COMPLETED: 'ติดตามผลแล้ว', CANCELLED: 'ยกเลิก' },
   urgency: { URGENT: 'เร่งด่วน', NORMAL: 'ปกติ' },
   alertStatus: { OPEN: 'รอดำเนินการ', IN_PROGRESS: 'กำลังดำเนินการ', CLOSED: 'ปิดแล้ว' },
-  role: { ADMIN: 'ผู้ดูแลระบบ', STAFF: 'เจ้าหน้าที่ รพ.สต.', VOLUNTEER: 'อสม.', EXECUTIVE: 'ผู้บริหาร' },
+  role: { ADMIN: 'ผู้ดูแลระบบ', STAFF: 'เจ้าหน้าที่ รพ.สต.', VOLUNTEER: 'อสม.', EXECUTIVE: 'ผู้บริหาร', VHV_PRESIDENT: 'ประธาน อสม.' },
+  cred: { NOT_ISSUED: 'ยังไม่ออกรหัส', ISSUED: 'รหัสชั่วคราว', CHANGED: 'ตั้งรหัสเองแล้ว' },
+  delivery: { PENDING: 'รอส่งมอบ', PREPARED: 'เตรียมแล้ว (ยังไม่ยืนยัน)', SENT: 'ได้รับแล้ว', FAILED: 'ส่งไม่สำเร็จ' },
+  channel: { LINE: 'LINE ส่วนตัว', PRINT: 'บัตรพิมพ์', IN_PERSON: 'ส่งมอบด้วยตนเอง', OTHER: 'อื่น ๆ', SYSTEM: 'ระบบ' },
   consent: { DATA_COLLECTION: 'เก็บและใช้ข้อมูลสุขภาพ', PHOTO: 'ถ่ายภาพระหว่างเยี่ยมบ้าน', DATA_SHARING: 'ส่งต่อข้อมูลให้หน่วยบริการอื่น' },
   toolStatus: { DRAFT: 'รอรับรอง', APPROVED: 'รับรองแล้ว', RETIRED: 'เลิกใช้', NOT_APPROVED: 'ยังไม่รับรอง' },
   screen: { NORMAL: 'ปกติ', RISK: 'เสี่ยง', NONE: 'ยังไม่คัดกรอง', NOT_DONE: 'ไม่ได้ประเมิน' },
@@ -491,7 +506,7 @@ function openModal(o) {
 
 /* ---------------- API ---------------- */
 class ApiError extends Error { constructor(code, message, data) { super(message); this.code = code; this.data = data; } }
-const READ_RX = /^(GET_|AUTH_ME$|PING$|REFRESH_MASTER_DATA$|CHECK_|REVEAL_|TEST_RESTORE$|IMPORT_PREVIEW$|IMPORT_AUTOMAP$|IMPORT_FILE_PREVIEW$|PURGE_PREVIEW$|REPAIR_DATES_PREVIEW$|EXPORT_ELDERLY_FIX$|RUN_DATA_QUALITY$)/;
+const READ_RX = /^(GET_|AUTH_ME$|PING$|REFRESH_MASTER_DATA$|CHECK_|REVEAL_|TEST_RESTORE$|IMPORT_PREVIEW$|IMPORT_AUTOMAP$|IMPORT_FILE_PREVIEW$|PURGE_PREVIEW$|REPAIR_DATES_PREVIEW$|EXPORT_ELDERLY_FIX$|RUN_DATA_QUALITY$|VHV_IMPORT_CHECK$)/;
 function transport(req, timeoutMs) {
   if (IN_GAS) {
     return new Promise((resolve, reject) => {
@@ -736,9 +751,9 @@ function renderLogin(msg, kind) {
   stopTimers(); destroyCharts();
   $('#root').innerHTML = '<div class="auth-wrap">' + themeBtnHtml('theme-fab') + '<form class="auth-card" novalidate autocomplete="on"><div class="auth-logo">' + LOGO + '</div><h1>' + esc(CONFIG.APP_NAME) + '</h1><div class="sub">ระบบคัดกรองและติดตามสุขภาพผู้สูงอายุ<br>รพ.สต.บึงเนียม อ.เมืองขอนแก่น จ.ขอนแก่น</div>' +
     '<div class="' + (kind === 'info' ? 'note-box' : 'crit-box') + ' mb ' + (msg ? '' : 'hidden') + '" data-gerr>' + esc(msg || '') + '</div>' +
-    '<div class="grid">' + '<div class="field" data-field="username"><label for="username">ชื่อผู้ใช้</label><input class="inp" id="username" name="username" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false"><div class="ferr"></div></div>' + pwField('password', 'รหัสผ่าน', 'current-password') +
+    '<div class="grid">' + '<div class="field" data-field="username"><label for="username">ชื่อผู้ใช้ (Username)</label><input class="inp" id="username" name="username" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false"><div class="ferr"></div></div>' + pwField('password', 'รหัสผ่าน', 'current-password') +
     '<button class="btn block" type="submit" style="min-height:44px">' + ic('lock', 16) + ' เข้าสู่ระบบ</button></div>' +
-    '<div class="auth-foot">ไม่มีการสมัครสมาชิกเอง — ขอบัญชีผู้ใช้ได้จากผู้ดูแลระบบ<br>ข้อมูลส่วนบุคคลได้รับการคุ้มครองตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</div></form></div>';
+    '<div class="auth-foot" style="font-size:13.5px">อสม. เข้าใช้ครั้งแรก: ใช้ชื่อผู้ใช้และรหัสผ่านชั่วคราวจากบัตรหรือข้อความ LINE ที่ได้รับ<br>ไม่ต้องสมัครสมาชิกและไม่ต้องใช้อีเมล — ลืมรหัสผ่านติดต่อผู้ดูแลระบบ<br>ข้อมูลส่วนบุคคลได้รับการคุ้มครองตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</div></form></div>';
   const f = $('form', $('#root')); bindEyes(f); syncThemeBtns(); setTimeout(() => $('#username').focus(), 50);
   f.onsubmit = async e => {
     e.preventDefault(); clearErrs(f);
@@ -758,28 +773,35 @@ function renderLogin(msg, kind) {
 }
 function showChangePassword(forced) {
   const policy = 'รหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร ประกอบด้วยตัวอักษรภาษาอังกฤษและตัวเลข และต้องไม่มีชื่อผู้ใช้อยู่ในรหัสผ่าน';
-  const formInner = '<div class="crit-box hidden mb" data-gerr></div><div class="grid">' + pwField('oldPassword', 'รหัสผ่านปัจจุบัน', 'current-password') + pwField('newPassword', 'รหัสผ่านใหม่', 'new-password') + pwField('confirmPassword', 'ยืนยันรหัสผ่านใหม่', 'new-password') + '<div class="help">' + policy + '</div></div>';
+  const oldLabel = forced ? 'รหัสผ่านชั่วคราว (จากบัตรหรือข้อความ LINE)' : 'รหัสผ่านปัจจุบัน';
+  const formInner = '<div class="crit-box hidden mb" data-gerr></div><div class="grid">' + pwField('oldPassword', oldLabel, 'current-password') + pwField('newPassword', 'รหัสผ่านใหม่ที่ต้องการ', 'new-password') + pwField('confirmPassword', 'พิมพ์รหัสผ่านใหม่อีกครั้ง', 'new-password') + '<div class="help">' + policy + '</div></div>';
   const doSubmit = async (root, btn, after) => {
     clearErrs(root);
     const d = { oldPassword: $('#oldPassword', root).value, newPassword: $('#newPassword', root).value, confirmPassword: $('#confirmPassword', root).value };
-    const errs = {}; if (!d.oldPassword) errs.oldPassword = 'กรุณากรอกรหัสผ่านปัจจุบัน';
+    const errs = {}; if (!d.oldPassword) errs.oldPassword = forced ? 'กรุณากรอกรหัสผ่านชั่วคราว' : 'กรุณากรอกรหัสผ่านปัจจุบัน';
     if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(d.newPassword)) errs.newPassword = policy;
-    if (d.newPassword !== d.confirmPassword) errs.confirmPassword = 'ยืนยันรหัสผ่านไม่ตรงกัน';
+    else if (S.user && S.user.Username && d.newPassword.toLowerCase().includes(String(S.user.Username).toLowerCase())) errs.newPassword = 'ห้ามมีชื่อผู้ใช้อยู่ในรหัสผ่าน';
+    else if (d.newPassword === d.oldPassword) errs.newPassword = 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม';
+    if (d.newPassword !== d.confirmPassword) errs.confirmPassword = 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';
     if (Object.keys(errs).length) { applyErrs(root, { data: { fields: errs } }); return; }
-    await busy(btn, async () => { try { await api('AUTH_CHANGE_PASSWORD', d); toast('เปลี่ยนรหัสผ่านเรียบร้อย'); after(); } catch (e) { if (e.code === 'VALIDATION_ERROR') applyErrs(root, e); else showErr(e); } });
+    await busy(btn, async () => { try { await api('AUTH_CHANGE_PASSWORD', d); after(); } catch (e) { if (e.code === 'VALIDATION_ERROR') applyErrs(root, e); else showErr(e); } });
   };
   if (forced) {
     stopTimers(); destroyCharts();
-    $('#root').innerHTML = '<div class="auth-wrap"><form class="auth-card" novalidate><div class="auth-logo">' + ic('key', 30) + '</div><h1>ตั้งรหัสผ่านใหม่</h1><div class="sub">เพื่อความปลอดภัย กรุณาเปลี่ยนรหัสผ่านก่อนเริ่มใช้งาน</div>' + formInner +
-      '<div class="btns mt"><button class="btn block" type="submit" style="min-height:44px">' + ic('check', 16) + ' บันทึกรหัสผ่านใหม่</button><button class="btn ghost block" type="button" data-out>ออกจากระบบ</button></div></form></div>';
+    $('#root').innerHTML = '<div class="auth-wrap"><form class="auth-card" novalidate><div class="auth-logo">' + ic('key', 30) + '</div><h1>ตั้งรหัสผ่านใหม่</h1><div class="sub">เข้าใช้งานครั้งแรก กรุณาตั้งรหัสผ่านของคุณเองก่อนเริ่มใช้งาน</div>' +
+      '<ol class="auth-steps"><li>กรอกรหัสผ่านชั่วคราวที่ได้รับ</li><li>ตั้งรหัสผ่านใหม่ที่จำได้ง่ายแต่คนอื่นเดายาก</li><li>พิมพ์รหัสผ่านใหม่ซ้ำอีกครั้ง แล้วกดบันทึก</li></ol>' + formInner +
+      '<div class="btns mt"><button class="btn block" type="submit">' + ic('check', 18) + ' บันทึกรหัสผ่านใหม่</button><button class="btn ghost block" type="button" data-out>ออกจากระบบ</button></div></form></div>';
     const f = $('form', $('#root')); bindEyes(f); $('#oldPassword').focus();
     $('[data-out]', f).onclick = logout;
-    f.onsubmit = e => { e.preventDefault(); doSubmit(f, $('button[type=submit]', f), () => startApp(true)); };
+    f.onsubmit = e => { e.preventDefault(); doSubmit(f, $('button[type=submit]', f), async () => {
+      await dlg.alert('ตั้งรหัสผ่านใหม่สำเร็จ', 'ครั้งต่อไปให้เข้าสู่ระบบด้วยชื่อผู้ใช้ ' + ((S.user && S.user.Username) || '') + ' และรหัสผ่านใหม่ที่เพิ่งตั้ง รหัสผ่านชั่วคราวใช้ไม่ได้แล้ว กรุณาจำรหัสผ่านใหม่และอย่าบอกผู้อื่น', 'success');
+      startApp(true);
+    }); };
     return;
   }
   const m = openModal({ title: 'เปลี่ยนรหัสผ่าน', size: 'sm', body: '<form novalidate>' + formInner + '<button type="submit" class="hidden"></button></form>', footer: '<button class="btn sec" data-c>ยกเลิก</button><button class="btn" data-s>บันทึก</button>' });
   bindEyes(m.el); $('[data-c]', m.el).onclick = () => m.close();
-  const go = () => doSubmit(m.el, $('[data-s]', m.el), () => m.close(true));
+  const go = () => doSubmit(m.el, $('[data-s]', m.el), () => { toast('เปลี่ยนรหัสผ่านเรียบร้อย'); m.close(true); });
   $('[data-s]', m.el).onclick = go; $('form', m.el).onsubmit = e => { e.preventDefault(); go(); };
 }
 /** ล้างสถานะหน้าจอของผู้ใช้เดิม (ตัวกรอง/แท็บ) เมื่อออกจากระบบ เพื่อไม่ให้ผู้ใช้คนถัดไปเห็นค่าค้าง */
@@ -811,7 +833,7 @@ const NAV = [
   ['ดูแลต่อเนื่อง', [['visits', 'เยี่ยมบ้าน', 'home', 'visit.view'], ['careplans', 'Care Plan', 'plan', 'careplan.view'], ['referrals', 'ส่งต่อ', 'send', 'referral.view'], ['followup', 'ติดตามกลุ่มพึ่งพิง', 'follow', 'elderly.view'], ['health', 'ข้อมูลสุขภาพ', 'heart', 'health.view']]],
   ['แจ้งเตือน', [['alerts', 'Smart Alert', 'bell', 'alert.view']]],
   ['รายงาน', [['reports', 'ศูนย์รายงาน', 'report', 'report.view'], ['import', 'นำเข้าข้อมูล', 'upload', 'elderly.import'], ['dataops', 'จัดการข้อมูลผิดพลาด', 'alert', ['dataquality.manage', 'data.purge']]]],
-  ['ผู้ดูแลระบบ', [['users', 'ผู้ใช้และสิทธิ์', 'key', 'user.manage'], ['system', 'จัดการระบบ', 'gear', ['system.manage', 'backup.manage', 'audit.view', 'dataquality.view', 'tools.approve']]]]
+  ['ผู้ดูแลระบบ', [['users', 'ผู้ใช้และสิทธิ์', 'key', 'user.manage'], ['vhvimport', 'นำเข้า อสม. จาก Excel', 'upload', 'user.import'], ['vhvaccounts', 'บัญชี อสม. / ส่งมอบรหัส', 'users', ['credential.issue', 'user.manage']],['system', 'จัดการระบบ', 'gear', ['system.manage', 'backup.manage', 'audit.view', 'dataquality.view', 'tools.approve']]]]
 ];
 const navAllowed = p => Array.isArray(p) ? canAny(p) : can(p);
 let timers = [];
@@ -1288,8 +1310,8 @@ function renderVolunteers(host) {
   const lv = listView({
     host: $('#vList'), action: 'GET_VOLUNTEERS', params: () => F, empty: 'ไม่พบ อสม.',
     cols: [{ k: 'Volunteer_ID', l: 'รหัส' }, { k: 'Full_Name', l: 'ชื่อ-สกุล', f: r => '<b>' + esc(r.Full_Name) + '</b>' }, { k: 'Phone', l: 'โทร' }, { k: 'Village_No', l: 'หมู่', f: r => 'หมู่ ' + nz(r.Village_No) }, { k: 'Assigned_Count', l: 'ผู้สูงอายุที่รับผิดชอบ', num: 1 }, { k: 'Status', l: 'สถานะ', f: r => r.Status === 'ACTIVE' ? chip('ปฏิบัติงาน', 'good') : chip('ไม่ปฏิบัติงาน', 'mute') }],
-    actions: [{ a: 'work', l: 'ผลงาน', show: () => can('volunteer.view') }, { a: 'edit', l: 'แก้ไข', show: () => can('volunteer.manage') }, { a: 'tr', l: 'โอนย้าย', show: r => can('assignment.manage') && r.Assigned_Count > 0 }],
-    handlers: { work: r => openVolunteerWork(r), edit: r => volForm(r), tr: r => transferForm(r) }
+    actions: [{ a: 'work', l: 'ผลงาน', show: () => can('volunteer.view') }, { a: 'edit', l: 'แก้ไข', show: () => can('volunteer.manage') }, { a: 'tr', l: 'โอนย้าย', show: r => can('assignment.manage') && r.Assigned_Count > 0 }, { a: 'unasg', l: 'ยกเลิกการมอบหมาย', kind: 'danger', show: r => can('assignment.bulk_unassign') && (r.Active_Assignments || r.Assigned_Count) > 0 }],
+    handlers: { work: r => openVolunteerWork(r), edit: r => volForm(r), tr: r => transferForm(r), unasg: r => openBulkUnassign(r, () => lv.reload()) }
   });
   const volForm = v => formModal({ title: v ? 'แก้ไขข้อมูล อสม.' : 'เพิ่ม อสม.', fields: [{ k: 'Full_Name', l: 'ชื่อ-นามสกุล', req: true, span: 2 }, { k: 'Phone', l: 'เบอร์โทรศัพท์', type: 'tel' }, { k: 'Village_ID', l: 'หมู่บ้าน', type: 'select', opts: [{ v: '', l: '— เลือก —' }].concat(villageOpts(false)), req: true }, { k: 'Start_Date', l: 'วันที่เริ่มปฏิบัติงาน', type: 'date', max: today() }, { k: 'Status', l: 'สถานะ', type: 'select', opts: [{ v: 'ACTIVE', l: 'ปฏิบัติงาน' }, { v: 'INACTIVE', l: 'ไม่ปฏิบัติงาน' }] }, { k: 'Note', l: 'หมายเหตุ', type: 'textarea', span: 2 }],
     values: v || { Status: 'ACTIVE' }, onSubmit: x => api('SAVE_VOLUNTEER', Object.assign(x, v ? { Volunteer_ID: v.Volunteer_ID } : {})), done: async () => { await refreshBoot(); lv.reload(); } });
@@ -1308,6 +1330,100 @@ function openAssignUnassigned(done) {
     source: async () => { let all = [], p = 1, r; do { r = await api('GET_ELDERLY_LIST', { assignment: 'NONE', villageId: st.villageId, page: p, pageSize: 100 }); all = all.concat(r.items); p++; } while (p <= r.totalPages && p <= 20); return all.map(x => ({ Elderly_ID: x.Elderly_ID, Name: x.Name, Village_No: x.Village_No, House_No: x.House_No })); },
     extraFields: [{ k: 'Volunteer_ID', l: 'มอบหมายให้ อสม.', type: 'select', opts: [{ v: '', l: '— เลือก —' }].concat(volunteerOpts(false).slice(1)), req: true }, { k: 'Reason', l: 'หมายเหตุ' }],
     submit: (ids, x) => api('ASSIGN_ELDERLY', { Volunteer_ID: x.Volunteer_ID, Elderly_IDs: ids, Reason: x.Reason }), done: () => { if (done) done(); } });
+}
+/**
+ * v1.4 ยกเลิกการมอบหมายผู้สูงอายุของ อสม. — ทั้งหมด / เฉพาะหมู่บ้าน / เลือกรายคน
+ * ไม่ลบข้อมูลใด ๆ: Backend ปิดแถว ASSIGNMENTS เป็น ENDED (เก็บประวัติ) → ผู้สูงอายุกลับเป็น "ยังไม่ได้มอบหมาย"
+ * Backend ตรวจสิทธิ์ assignment.bulk_unassign (ค่าเริ่มต้นเฉพาะ ADMIN) และตรวจว่ารายการตรงกับที่ยืนยัน
+ */
+function openBulkUnassign(v, done) {
+  if (!can('assignment.bulk_unassign')) { toast('เฉพาะผู้ดูแลระบบเท่านั้นที่ยกเลิกการมอบหมายแบบกลุ่มได้', 'err'); return; }
+  const m = openModal({ title: 'ยกเลิกการมอบหมาย: ' + v.Full_Name, size: 'lg', sticky: true, noFocus: true, body: skeleton(5),
+    footer: '<button class="btn sec" data-c>ปิด</button><button class="btn danger" data-s disabled>' + ic('x', 16) + ' ยกเลิกการมอบหมาย</button>' });
+  const st = { mode: 'ALL', vills: {}, picks: {}, pv: null, busy: false };
+  const n = x => Number(x || 0).toLocaleString('th-TH');
+  const vLabel = x => x.Village_ID ? 'หมู่ ' + nz(x.Village_No) + (x.Village_Name && x.Village_Name !== 'หมู่ที่ ' + x.Village_No ? ' ' + x.Village_Name : '') : 'ไม่ระบุหมู่บ้าน / ไม่พบทะเบียน';
+  const targets = () => (st.pv ? st.pv.items : []).filter(x => st.mode === 'ALL' || (st.mode === 'VILLAGE' && st.vills[x.Village_ID]) || (st.mode === 'SELECTED' && st.picks[x.Elderly_ID]));
+  const uniq = arr => new Set(arr).size;
+  $('[data-c]', m.el).onclick = () => { if (!st.busy) m.close(); };
+  const sBtn = $('[data-s]', m.el);
+  const refresh = () => {
+    const t = targets(); const el = uniq(t.map(x => x.Elderly_ID));
+    const keep = uniq(t.filter(x => x.Other_Volunteer_ID).map(x => x.Elderly_ID)); const inact = uniq(t.filter(x => x.Elderly_Status !== 'ACTIVE').map(x => x.Elderly_ID));
+    const modeTxt = st.mode === 'ALL' ? 'ทั้งหมดของ อสม. คนนี้' : st.mode === 'VILLAGE' ? 'เฉพาะหมู่บ้านที่เลือก (' + Object.keys(st.vills).filter(k => st.vills[k]).length + ' หมู่บ้าน)' : 'เฉพาะรายที่เลือก';
+    $('[data-sum]', m.el).innerHTML = '<div class="' + (t.length ? 'warn-box' : 'note-box') + '"><b>ผลกระทบ (' + esc(modeTxt) + ')</b><br>' +
+      'อสม.: <b>' + esc(v.Full_Name) + '</b> (' + esc(v.Volunteer_ID) + ')<br>' +
+      'ผู้สูงอายุที่จะถูกยกเลิกการมอบหมาย: <b style="font-size:18px">' + n(el) + '</b> คน (' + n(t.length) + ' รายการมอบหมาย)' +
+      (inact ? '<br>• ในจำนวนนี้ ' + n(inact) + ' คน สถานะไม่ใช่ “มีชีวิต/อยู่ในพื้นที่”' : '') +
+      (keep ? '<br>• ' + n(keep) + ' คน ยังมี อสม. คนอื่นรับผิดชอบอยู่ (ข้อมูลมอบหมายซ้ำ) จึงจะไม่กลายเป็น “ยังไม่ได้มอบหมาย”' : '') +
+      '<br>• หลังยกเลิก อสม. คนนี้จะเหลือผู้สูงอายุที่รับผิดชอบ ' + n(st.pv.totalActive - t.length) + ' รายการ' +
+      '<div class="small mt" style="margin-top:6px">ข้อมูลที่ <b>ไม่ถูกลบ</b>: ทะเบียนผู้สูงอายุ, ทะเบียน อสม., ประวัติเยี่ยมบ้าน, ADL, คัดกรอง 9 ด้าน, Care Plan, ข้อมูลสุขภาพ และประวัติการมอบหมายเดิม (เปลี่ยนสถานะเป็น “สิ้นสุด” พร้อมเหตุผล)</div></div>';
+    sBtn.disabled = st.busy || !t.length;
+    const c = $('[data-cnt]', m.el); if (c) c.textContent = 'เลือกแล้ว ' + uniq(t.map(x => x.Elderly_ID)) + ' จาก ' + uniq(st.pv.items.map(x => x.Elderly_ID)) + ' คน';
+  };
+  const render = () => {
+    const pv = st.pv;
+    if (!pv.items.length) { m.body.innerHTML = '<div class="empty">' + ic('inbox', 36) + '<div>อสม. คนนี้ไม่มีผู้สูงอายุที่ได้รับมอบหมายอยู่แล้ว</div></div>'; sBtn.disabled = true; return; }
+    const vb = pv.byVillage.filter(b => b.Village_ID);
+    m.body.innerHTML = '<div class="crit-box hidden mb" data-gerr></div>' +
+      '<div class="muted small mb">รหัส อสม. ' + esc(v.Volunteer_ID) + ' • ' + esc(villageName(pv.volunteer.Village_ID)) + ' • มอบหมายที่ยังดำเนินอยู่ ' + n(pv.totalActive) + ' รายการ' +
+      (pv.outOfScope ? ' • นอกขอบเขตหมู่บ้านของคุณ ' + n(pv.outOfScope) + ' รายการ (จะไม่ถูกยกเลิก)' : '') + '</div>' +
+      '<div class="field mb"><label>รูปแบบการยกเลิก</label><div class="opts" data-modes>' +
+      [['ALL', 'ยกเลิกทั้งหมดของ อสม. คนนี้'], ['VILLAGE', 'ยกเลิกเฉพาะหมู่บ้าน'], ['SELECTED', 'เลือกรายคน']].map(o => '<label class="opt' + (st.mode === o[0] ? ' on' : '') + '"><input type="radio" name="_umode" value="' + o[0] + '"' + (st.mode === o[0] ? ' checked' : '') + '> ' + esc(o[1]) + '</label>').join('') + '</div></div>' +
+      '<div class="field mb hidden" data-pane="VILLAGE" data-field="Village_IDs"><label>เลือกหมู่บ้าน (นับตามที่อยู่ของผู้สูงอายุ) <span class="req">*</span></label><div class="opts">' +
+      (vb.length ? vb.map(b => '<label class="opt"><input type="checkbox" data-vil="' + esc(b.Village_ID) + '"> ' + esc(vLabel(b)) + ' — ' + n(b.count) + ' คน</label>').join('') : '<span class="muted small">ไม่พบหมู่บ้าน</span>') + '</div><div class="ferr"></div></div>' +
+      '<div class="mb hidden" data-pane="SELECTED" data-field="Elderly_IDs"><div class="btns mb"><label class="opt"><input type="checkbox" data-all> เลือกทั้งหมด</label><span class="muted small" data-cnt></span></div>' +
+      '<div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="tbl"><tbody>' + pv.items.map((x, i) => '<tr><td style="width:40px"><input type="checkbox" data-pick="' + esc(x.Elderly_ID) + '" aria-label="เลือก ' + esc(x.Name) + '"></td><td><b>' + esc(x.Name) + '</b> <span class="muted small">' + esc(x.Elderly_ID) + '</span>' + (x.Elderly_Status !== 'ACTIVE' ? ' ' + chip(x.Elderly_Status === 'MISSING' ? 'ไม่พบทะเบียน' : 'ไม่ ACTIVE', 'mute') : '') + '</td><td>' + esc(x.House_No) + ' ' + esc(vLabel(x)) + '</td><td class="muted small">ตั้งแต่ ' + thDate(x.Start_Date) + '</td></tr>').join('') + '</tbody></table></div><div class="ferr"></div></div>' +
+      '<div class="field mb" data-field="Reason"><label for="uReason">เหตุผลการยกเลิก <span class="req">*</span></label><textarea class="inp" id="uReason" name="Reason" maxlength="500" placeholder="เช่น มอบหมายผิดคน / นำเข้าข้อมูลผิดหมู่บ้าน"></textarea><div class="ferr"></div></div>' +
+      '<div data-sum class="mb"></div>' +
+      '<label class="opt" style="align-items:flex-start"><input type="checkbox" data-ack> ข้าพเจ้าตรวจสอบจำนวนและรายชื่อแล้ว และยืนยันว่าต้องการยกเลิกการมอบหมายตามรายการข้างต้น</label>';
+    refresh();
+  };
+  const load = async () => {
+    m.body.innerHTML = skeleton(5); sBtn.disabled = true;
+    try { st.pv = await api('GET_UNASSIGN_PREVIEW', { Volunteer_ID: v.Volunteer_ID }); st.vills = {}; st.picks = {}; render(); }
+    catch (e) { m.body.innerHTML = errHtml(e); const r = $('[data-retry]', m.body); if (r) r.onclick = load; }
+  };
+  m.el.addEventListener('input', e => { if (e.target.name === 'Reason') clearErrs(m.el); });
+  m.el.addEventListener('change', e => {
+    const t = e.target; clearErrs(m.el);
+    if (t.matches('[data-ack]')) t.closest('.opt').classList.toggle('on', t.checked);
+    if (t.name === '_umode') { st.mode = t.value; $$('[data-modes] .opt', m.el).forEach(l => l.classList.toggle('on', $('input', l).checked)); $$('[data-pane]', m.el).forEach(p => p.classList.toggle('hidden', p.dataset.pane !== st.mode)); }
+    if (t.dataset.vil !== undefined) { st.vills[t.dataset.vil] = t.checked; t.closest('.opt').classList.toggle('on', t.checked); }
+    if (t.dataset.pick !== undefined) st.picks[t.dataset.pick] = t.checked;
+    if (t.matches('[data-all]')) $$('[data-pick]', m.el).forEach(c => { c.checked = t.checked; st.picks[c.dataset.pick] = t.checked; });
+    if (st.pv && st.pv.items.length) refresh();
+  });
+  sBtn.onclick = () => busy(sBtn, async () => {
+    if (st.busy) return;
+    clearErrs(m.el);
+    const t = targets(); const reason = ($('[name="Reason"]', m.el).value || '').trim(); const er = {};
+    if (st.mode === 'VILLAGE' && !Object.keys(st.vills).some(k => st.vills[k])) er.Village_IDs = 'กรุณาเลือกหมู่บ้านอย่างน้อย 1 หมู่บ้าน';
+    if (st.mode === 'SELECTED' && !t.length) er.Elderly_IDs = 'กรุณาเลือกผู้สูงอายุอย่างน้อย 1 คน';
+    if (reason.length < 3) er.Reason = 'กรุณาระบุเหตุผลการยกเลิก (อย่างน้อย 3 ตัวอักษร)';
+    if (!$('[data-ack]', m.el).checked) er._ = 'กรุณาทำเครื่องหมายยืนยันว่าตรวจสอบรายการแล้ว';
+    if (Object.keys(er).length) { applyErrs(m.el, { data: { fields: er } }); return; }
+    const cnt = uniq(t.map(x => x.Elderly_ID));
+    const ok = await dlg.confirm('ยืนยันยกเลิกการมอบหมาย', 'ยกเลิกการมอบหมายผู้สูงอายุ ' + cnt + ' คน ของ อสม. ' + v.Full_Name + ' ? ผู้สูงอายุจะกลับเป็น “ยังไม่ได้มอบหมาย” (ไม่ลบประวัติหรือข้อมูลสุขภาพ)', { icon: 'warning', danger: true, ok: 'ยืนยันยกเลิก ' + cnt + ' คน' });
+    if (!ok) return;
+    st.busy = true; $('[data-c]', m.el).disabled = true;
+    const payload = { Volunteer_ID: v.Volunteer_ID, Mode: st.mode, Reason: reason, Expected_Assignment_IDs: t.map(x => x.Assignment_ID) };
+    if (st.mode === 'VILLAGE') payload.Village_IDs = Object.keys(st.vills).filter(k => st.vills[k]);
+    if (st.mode === 'SELECTED') payload.Elderly_IDs = Object.keys(st.picks).filter(k => st.picks[k]);
+    try {
+      const r = await api('BULK_UNASSIGN', payload, { timeout: 180000 });
+      st.busy = false; m.close(true);
+      toast('ยกเลิกการมอบหมายแล้ว ' + r.elderly + ' คน (อสม. ' + r.Full_Name + ' เหลือ ' + r.remaining + ' รายการ)');
+      if (done) done(r);
+    } catch (e) {
+      st.busy = false; $('[data-c]', m.el).disabled = false;
+      if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') { await dlg.alert('ข้อมูลเปลี่ยนไป', e.message, 'warning'); load(); return; }
+      if (e.code === 'WRITE_FAILED' || e.code === 'VERIFY_FAILED') { await dlg.alert('ยกเลิกการมอบหมายไม่สำเร็จ', e.message, 'error'); load(); return; }
+      if (e.code === 'TIMEOUT' || e.code === 'NETWORK') { await dlg.alert('ไม่ทราบผลการบันทึก', 'การเชื่อมต่อขาดหายก่อนได้รับผลลัพธ์ ระบบจะโหลดข้อมูลล่าสุดให้ตรวจสอบว่ายกเลิกแล้วหรือไม่ — ห้ามกดซ้ำจนกว่าจะตรวจสอบแล้ว', 'warning'); load(); if (done) done(); return; }
+      applyErrs(m.el, e);
+    }
+  });
+  load();
 }
 /** Modal เลือกผู้สูงอายุหลายคน (มอบหมาย/โอนย้าย) */
 function pickElderlyModal(o) {
@@ -2427,9 +2543,447 @@ function renderUsers(host) {
   };
   $$('[data-t]', host).forEach(t => t.onclick = () => { $$('[data-t]', host).forEach(x => x.classList.toggle('on', x === t)); S.pageSeq++; t.dataset.t === 'u' ? showU() : showR(); });
   $('#addU').onclick = () => formModal({ title: 'เพิ่มผู้ใช้', size: 'lg', fields: userFields(true), values: { Role: 'STAFF', tempPassword: genPw() },
-    validate: x => { const er = {}; if (!/^[a-z0-9._-]{3,30}$/.test(String(x.Username || '').toLowerCase())) er.Username = 'ใช้ a-z, 0-9, จุด, ขีด, ขีดล่าง 3–30 ตัว'; if (x.Role === 'VOLUNTEER' && !x.Volunteer_ID) er.Volunteer_ID = 'บทบาท อสม. ต้องผูกกับรายชื่อ อสม.'; return er; },
+    validate: x => { const er = {}; if (!/^[a-z0-9._-]{3,30}$/.test(String(x.Username || '').toLowerCase())) er.Username = 'ใช้ a-z, 0-9, จุด, ขีด, ขีดล่าง 3–30 ตัว'; if (x.Role === 'VOLUNTEER' && !x.Volunteer_ID) er.Volunteer_ID = 'บทบาท อสม. ต้องผูกกับรายชื่อ อสม.'; if (x.Role === 'VHV_PRESIDENT' && !(x.Village_Scope || []).length) er.Village_Scope = 'ประธาน อสม. ต้องเลือกหมู่บ้านที่รับผิดชอบ'; return er; },
     onSubmit: x => api('CREATE_USER', x), success: 'สร้างผู้ใช้แล้ว — แจ้งรหัสผ่านชั่วคราวให้ผู้ใช้ทางช่องทางที่ปลอดภัย', done: showU });
   showU();
+}
+
+/* =====================================================================
+ * MODULE 14b (v1.5): บัญชี อสม. — นำเข้า Excel / ออกรหัสผ่านชั่วคราว / ส่งมอบ (บัตรพิมพ์, LINE ส่วนตัว)
+ * รหัสผ่านชั่วคราวอยู่ในหน่วยความจำของหน้าต่างส่งมอบเท่านั้น (ไม่เก็บใน storage / ไฟล์ / Log) และถูกล้างเมื่อปิด
+ * ===================================================================== */
+const VHV_TPL_COLS = ['username', 'first_name', 'last_name', 'phone', 'village_id', 'village_name', 'moo', 'role', 'status', 'line_user_id'];
+const VHV_REQ_COLS = ['first_name', 'last_name', 'phone', 'role'];
+const VHV_HDR_ALIAS = { 'ชื่อผู้ใช้': 'username', 'ชื่อ': 'first_name', 'นามสกุล': 'last_name', 'เบอร์โทร': 'phone', 'เบอร์โทรศัพท์': 'phone', 'หมู่ที่': 'moo', 'หมู่': 'moo', 'รหัสหมู่บ้าน': 'village_id', 'ชื่อหมู่บ้าน': 'village_name', 'บทบาท': 'role', 'สถานะ': 'status' };
+const VHV_BLOCK_HDR = /pass|รหัสผ่าน|citizen|^cid$|national|บัตรประชาชน|เลขบัตร/i;
+const VHV_ST = { NEW: ['บัญชีใหม่', 'good'], EXISTING: ['มีบัญชีอยู่แล้ว', 'info'], INVALID: ['ผิดพลาด', 'crit'], DUPLICATE: ['ซ้ำในไฟล์', 'warn'], CANCELLED: ['ยกเลิกรายการ', 'mute'] };
+const VHV_ROLE_OPTS = [{ v: 'VHV', l: 'VHV — อสม.' }, { v: 'VHV_PRESIDENT', l: 'VHV_PRESIDENT — ประธาน อสม.' }, { v: 'OFFICER', l: 'OFFICER — เจ้าหน้าที่' }];
+const CRED_EVENT = { ACCOUNT_CREATED: 'สร้างบัญชี', ISSUED: 'ออกรหัสผ่านชั่วคราว', PREPARED: 'เตรียมส่งมอบ', SENT: 'ได้รับแล้ว', FAILED: 'ส่งไม่สำเร็จ', FIRST_LOGIN: 'เข้าใช้งานครั้งแรก', PASSWORD_CHANGED: 'ตั้งรหัสผ่านใหม่' };
+function vhvVillageText(no, name) { return no ? 'หมู่ ' + no + (name && name !== 'หมู่ที่ ' + no ? ' ' + name : '') : '–'; }
+function vhvKpis(list) {
+  return '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">' + list.map(k => '<div class="kpi"' + (k[2] ? ' data-kf="' + k[2] + '" role="button" tabindex="0"' : ' style="cursor:default"') + '><span class="lbl">' + esc(k[0]) + '</span><span class="val">' + Number(k[1] || 0).toLocaleString('th-TH') + '</span></div>').join('') + '</div>';
+}
+function normVhvHdr(h) { const s = String(h).trim(); return VHV_HDR_ALIAS[s.replace(/\s/g, '')] || s.toLowerCase().replace(/\*/g, '').trim().replace(/[\s\-]+/g, '_'); }
+
+async function downloadVhvTemplate() {
+  if (!(await loadXlsx())) { toast('โหลดไลบรารี Excel ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'err'); return; }
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([VHV_TPL_COLS]);
+  for (let r = 1; r <= 300; r++) ws[XLSX.utils.encode_cell({ r: r, c: 3 })] = { t: 's', v: '', z: '@' };   // phone เป็นข้อความ (รักษาเลข 0)
+  ws['!ref'] = 'A1:J301';
+  ws['!cols'] = VHV_TPL_COLS.map(c => ({ wch: c === 'line_user_id' ? 36 : c.length + 10 }));
+  XLSX.utils.book_append_sheet(wb, ws, 'VHV_Import');
+  const guide = [['คู่มือการเตรียมไฟล์นำเข้า อสม. – BN SMART ELDERLY CARE', ''],
+    ['วิธีใช้', 'กรอกข้อมูลในชีต VHV_Import เริ่มแถวที่ 2 หนึ่งแถวต่อ อสม. 1 คน แล้วนำเข้าที่เมนู "นำเข้า อสม. จาก Excel"'],
+    ['username', 'ไม่บังคับ — เว้นว่างให้ระบบสร้างอัตโนมัติ (vhv001, vhv002, …) ห้ามใช้เลขบัตรประชาชนหรือเบอร์โทรเป็น username'],
+    ['first_name', 'จำเป็น — ชื่อจริง ไม่ต้องใส่คำนำหน้า'], ['last_name', 'จำเป็น — นามสกุล'],
+    ['phone', 'จำเป็น — เบอร์โทรศัพท์ เช่น 0812345678 (คอลัมน์นี้ตั้งเป็นข้อความไว้แล้วเพื่อรักษาเลข 0)'],
+    ['village_id', 'รหัสหมู่บ้านตามชีต "หมู่บ้านในระบบ" (หรือเว้นว่างแล้วกรอก moo)'], ['village_name', 'ไม่บังคับ — ใช้ตรวจสอบเท่านั้น ระบบใช้ชื่อตาม Master Data'],
+    ['moo', 'เลขหมู่ที่ เช่น 8 (ไม่ต้องพิมพ์คำว่า หมู่ที่)'], ['role', 'จำเป็น — VHV (อสม.), VHV_PRESIDENT (ประธาน อสม.) หรือ OFFICER (เจ้าหน้าที่) • ไม่อนุญาต ADMIN'],
+    ['status', 'ACTIVE หรือ INACTIVE (เว้นว่าง = ACTIVE)'], ['line_user_id', 'ไม่บังคับ — LINE User ID (ขึ้นต้นด้วย U ตามด้วย 32 ตัวอักษร) เฉพาะที่ผู้ใช้ให้ไว้โดยสมัครใจ ห้ามเดา'],
+    ['ห้ามกรอก', 'ห้ามใส่เลขบัตรประชาชน รหัสผ่าน หรือรหัสผ่านชั่วคราวในไฟล์นี้ (ระบบจะปฏิเสธไฟล์ที่มีคอลัมน์รหัสผ่าน/เลขบัตร)'],
+    ['การนำเข้าซ้ำ', 'นำเข้าไฟล์เดิมซ้ำได้ — บัญชีที่มีอยู่แล้วจะไม่ถูกสร้างซ้ำและไม่ถูกแก้ไข'],
+    ['ตัวอย่าง', 'username ว่าง | first_name สมชาย | last_name ใจดี | phone 0812345678 | village_id V08 | moo 8 | role VHV | status ACTIVE']];
+  const wg = XLSX.utils.aoa_to_sheet(guide); wg['!cols'] = [{ wch: 18 }, { wch: 110 }];
+  XLSX.utils.book_append_sheet(wb, wg, 'คำแนะนำ');
+  const vils = ((S.boot && S.boot.villages) || []).map(v => [v.Village_ID, v.Village_No, v.Village_Name, v.Status === 'ACTIVE' ? 'ใช้งาน' : 'ปิดใช้งาน']);
+  const wv = XLSX.utils.aoa_to_sheet([['village_id', 'moo', 'village_name', 'สถานะ']].concat(vils)); wv['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 30 }, { wch: 12 }];
+  XLSX.utils.book_append_sheet(wb, wv, 'หมู่บ้านในระบบ');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['role', 'ความหมาย', 'status'], ['VHV', 'อสม.', 'ACTIVE'], ['VHV_PRESIDENT', 'ประธาน อสม.', 'INACTIVE'], ['OFFICER', 'เจ้าหน้าที่', '']]), 'รายการอ้างอิง');
+  XLSX.writeFile(wb, 'BN_SMART_ELDERLY_CARE_VHV_Import_Template.xlsx');
+}
+/** อ่านไฟล์ → { sheet, rows:[{rowNo, ...}], unknown, cidCells } — ตัวเลข 13 หลักถูกแทนด้วย #CID# ก่อนส่ง (ไม่ส่งเลขบัตรออกจากเครื่อง) */
+async function readVhvFile(file) {
+  const rd = await readImportFile(file);
+  const tryRead = n => { const x = rd.read(n); const h = x.header.map(normVhvHdr); return h.includes('first_name') ? { n: n, x: x, h: h } : null; };
+  let hit = rd.sheets.includes('VHV_Import') ? tryRead('VHV_Import') : null;
+  if (!hit) for (const s of rd.sheets) { hit = tryRead(s); if (hit) break; }
+  if (!hit) throw new Error('ไม่พบชีตที่มีคอลัมน์ first_name — กรุณาใช้ Template ของระบบ (ปุ่ม "ดาวน์โหลด Template")');
+  const blocked = hit.x.header.filter(h => VHV_BLOCK_HDR.test(String(h).trim()));
+  if (blocked.length) throw new Error('ไฟล์มีคอลัมน์ที่ห้ามนำเข้า: ' + blocked.join(', ') + ' — ห้ามใส่รหัสผ่านหรือเลขบัตรประชาชนในไฟล์ กรุณาลบคอลัมน์นี้แล้วเลือกไฟล์ใหม่');
+  const missing = VHV_REQ_COLS.filter(c => !hit.h.includes(c));
+  if (!hit.h.includes('village_id') && !hit.h.includes('moo')) missing.push('village_id หรือ moo');
+  if (missing.length) throw new Error('โครงสร้างไฟล์ไม่ถูกต้อง: ไม่พบคอลัมน์ ' + missing.join(', '));
+  const dupCols = hit.h.filter((k, i) => VHV_TPL_COLS.includes(k) && hit.h.indexOf(k) !== i);
+  if (dupCols.length) throw new Error('มีคอลัมน์ซ้ำ: ' + dupCols.join(', '));
+  let cidCells = 0;
+  const rows = hit.x.rows.map((row, i) => {
+    const o = { rowNo: hit.x.rowNos[i] };
+    hit.h.forEach((k, j) => { if (!VHV_TPL_COLS.includes(k)) return; let v = String(row[j] === null || row[j] === undefined ? '' : row[j]).trim(); if (/^\d{13}$/.test(v.replace(/[\s-]/g, ''))) { v = '#CID#'; cidCells++; } o[k] = v; });
+    return o;
+  });
+  return { sheet: hit.n, rows: rows, unknown: hit.x.header.filter((h, i) => !VHV_TPL_COLS.includes(hit.h[i])), cidCells: cidCells };
+}
+
+ROUTES.vhvimport = { title: 'นำเข้า อสม. จาก Excel', render: renderVhvImport };
+function renderVhvImport(host) {
+  const st = { file: '', sheet: '', rows: [], res: null, filter: 'ALL' };
+  host.innerHTML = pageHead('นำเข้า อสม. จาก Excel', 'สร้างบัญชี อสม. หลายคนในครั้งเดียว • ตรวจสอบทุกแถวก่อนบันทึก • ไม่รับรหัสผ่านหรือเลขบัตรประชาชนจากไฟล์ • นำเข้าซ้ำได้โดยไม่แก้ไขบัญชีเดิม',
+    '<button class="btn sec" id="vTpl">' + ic('dl', 15) + ' ดาวน์โหลด Template</button>' + (canAny(['credential.issue', 'user.manage']) ? '<a class="btn sec" href="#/vhvaccounts">' + ic('users', 15) + ' บัญชี อสม. / ส่งมอบรหัส</a>' : '')) +
+    '<div class="card mb"><div class="card-b"><div class="note-box mb">ขั้นตอน: 1) ดาวน์โหลด Template แล้วกรอกรายชื่อ (หนึ่งแถวต่อหนึ่งคน) 2) เลือกไฟล์ 3) ตรวจผล แก้ไขหรือยกเลิกรายการที่ผิด 4) ยืนยันสร้างบัญชี (ยังไม่ออกรหัสผ่าน) 5) ไปที่ "บัญชี อสม. / ส่งมอบรหัส" เพื่อออกรหัสผ่านชั่วคราว พิมพ์บัตร หรือเตรียมข้อความ LINE</div>' +
+    '<div class="filters"><div class="field" style="width:auto;min-width:300px"><label for="vFile">ไฟล์รายชื่อ อสม. (.xlsx .xls .csv)</label><input type="file" class="inp" id="vFile" accept=".xlsx,.xls,.csv"></div></div>' +
+    '<div class="muted small mt">คอลัมน์: ' + VHV_TPL_COLS.join(', ') + ' • จำเป็น: first_name, last_name, phone, role และ village_id หรือ moo • role: VHV / VHV_PRESIDENT / OFFICER • status: ACTIVE / INACTIVE (ว่าง = ACTIVE)</div></div></div><div id="vRes"></div>';
+  $('#vTpl', host).onclick = e => busy(e.currentTarget, downloadVhvTemplate);
+  const box = () => $('#vRes', host);
+  $('#vFile', host).onchange = async ev => {
+    const file = ev.target.files[0]; if (!file) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { toast('รองรับเฉพาะไฟล์ .xlsx .xls .csv', 'err'); ev.target.value = ''; return; }
+    if (file.size > 5 * 1024 * 1024) { toast('ไฟล์ใหญ่เกิน 5 MB', 'err'); ev.target.value = ''; return; }
+    box().innerHTML = '<div class="card">' + skeleton(4) + '</div>';
+    try {
+      const r = await readVhvFile(file);
+      if (!r.rows.length) throw new Error('ไม่พบรายชื่อในไฟล์ (ต้องเริ่มกรอกตั้งแต่แถวที่ 2)');
+      if (r.rows.length > 500) throw new Error('นำเข้าได้ครั้งละไม่เกิน 500 แถว (ไฟล์นี้มี ' + r.rows.length + ' แถว)');
+      st.file = file.name; st.sheet = r.sheet; st.filter = 'ALL';
+      st.rows = r.rows.map(x => ({ rowNo: x.rowNo, data: x, cancelled: false }));
+      if (r.unknown.length) toast('ไม่ใช้คอลัมน์: ' + r.unknown.join(', '), 'warn');
+      if (r.cidCells) toast('พบตัวเลข 13 หลัก ' + r.cidCells + ' ช่อง (คล้ายเลขบัตรประชาชน) — ระบบไม่ส่งค่านี้ไปยังเซิร์ฟเวอร์ และแถวนั้นจะไม่ถูกนำเข้า', 'warn');
+      await check();
+    } catch (e) { box().innerHTML = '<div class="card"><div class="errbox">' + ic('alert', 28) + '<div>' + esc(e.message) + '</div></div></div>'; ev.target.value = ''; }
+  };
+  const included = () => st.rows.filter(r => !r.cancelled);
+  const payload = () => included().map(r => Object.assign({}, r.data, { rowNo: r.rowNo }));
+  async function check() {
+    box().innerHTML = '<div class="card">' + skeleton(6) + '</div>';
+    if (!included().length) { st.res = { rows: [], summary: { total: 0, valid: 0, invalid: 0, duplicate: 0, existing: 0, new: 0 } }; show(); return; }
+    try { st.res = await api('VHV_IMPORT_CHECK', { rows: payload() }, { timeout: 120000 }); show(); }
+    catch (e) { box().innerHTML = '<div class="card">' + errHtml(e) + '</div>'; const rb = $('[data-retry]', box()); if (rb) rb.onclick = check; }
+  }
+  function show() {
+    const res = st.res, s = res.summary; const by = {}; res.rows.forEach(r => { by[r.rowNo] = r; });
+    const all = st.rows.map(r => r.cancelled ? { rowNo: r.rowNo, status: 'CANCELLED', full_name: ((r.data.first_name || '') + ' ' + (r.data.last_name || '')).trim(), phone: r.data.phone, role_input: r.data.role, errors: [], warnings: [], cancelled: true } : by[r.rowNo]).filter(Boolean);
+    const nCancel = st.rows.filter(r => r.cancelled).length;
+    const list = st.filter === 'ALL' ? all : all.filter(r => r.status === st.filter);
+    const tabs = [['ALL', 'ทั้งหมด', all.length], ['NEW', 'บัญชีใหม่', s.new], ['EXISTING', 'มีบัญชีอยู่แล้ว', s.existing], ['INVALID', 'ผิดพลาด', s.invalid], ['DUPLICATE', 'ซ้ำในไฟล์', s.duplicate], ['CANCELLED', 'ยกเลิก', nCancel]];
+    const cols = [{ k: 'rowNo', l: 'แถว', num: 1 }, { k: 'status', l: 'สถานะ', f: r => chip(VHV_ST[r.status][0], VHV_ST[r.status][1]) },
+      { k: 'username', l: 'Username', f: r => r.username ? '<b>' + esc(r.username) + '</b>' + (r.usernameAuto ? ' ' + chip('อัตโนมัติ', 'mute') : '') : '–' },
+      { k: 'full_name', l: 'ชื่อ-นามสกุล', f: r => esc(r.full_name || '') || '–' },
+      { k: 'vil', l: 'หมู่บ้าน', f: r => r.village_id ? esc(vhvVillageText(r.village_no, r.village_name)) + ' <span class="muted small">' + esc(r.village_id) + '</span>' : '–' },
+      { k: 'role', l: 'บทบาท', f: r => r.role ? esc(L.role[r.role] || r.role) : esc(r.role_input || '–') }, { k: 'phone', l: 'โทรศัพท์', f: r => nz(r.phone) },
+      { k: 'msg', l: 'ผลการตรวจสอบ', f: r => (r.errors.map(e => '<div style="color:var(--crit-ink)">• ' + esc(e) + '</div>').join('') + r.warnings.map(w => '<div class="muted small">• ' + esc(w) + '</div>').join('')) || (r.status === 'NEW' ? '<span class="muted small">พร้อมสร้างบัญชี</span>' : r.status === 'EXISTING' ? '<span class="muted small">ไม่สร้างซ้ำ / ไม่แก้ไขบัญชีเดิม</span>' : '') }];
+    box().innerHTML = '<div class="card mb"><div class="card-h"><h3>ผลการตรวจสอบ: ' + esc(st.file) + '</h3><span class="muted small">ชีต ' + esc(st.sheet) + '</span></div><div class="card-b">' +
+      vhvKpis([['ทั้งหมด', s.total + nCancel], ['ถูกต้อง (Valid)', s.valid], ['บัญชีใหม่', s.new], ['มีบัญชีอยู่แล้ว', s.existing], ['ผิดพลาด (Invalid)', s.invalid], ['ซ้ำในไฟล์', s.duplicate], ['ยกเลิกรายการ', nCancel]]) +
+      '<div class="btns"><button class="btn" id="vGo"' + (s.new ? '' : ' disabled') + '>' + ic('check', 16) + ' ยืนยันสร้างบัญชีใหม่ ' + s.new + ' บัญชี</button>' +
+      (s.invalid + s.duplicate ? '<button class="btn sec" id="vErr">' + ic('dl', 15) + ' ดาวน์โหลดรายงานข้อผิดพลาด</button>' : '') +
+      '<button class="btn sec" id="vRe">' + ic('refresh', 15) + ' ตรวจสอบอีกครั้ง</button></div>' +
+      '<div class="muted small mt">ระบบสร้างเฉพาะแถว "บัญชีใหม่" • แถวที่ผิดพลาด ซ้ำ ยกเลิก และบัญชีที่มีอยู่แล้ว จะไม่ถูกสร้างหรือแก้ไข (ไม่เปลี่ยน Username / บทบาท / สถานะเดิม) • บัญชีใหม่ยังเข้าสู่ระบบไม่ได้จนกว่าจะออกรหัสผ่านชั่วคราว</div></div></div>' +
+      '<div class="card"><div class="tabs" style="padding:0 12px">' + tabs.map(t => '<button data-tf="' + t[0] + '"' + (st.filter === t[0] ? ' class="on"' : '') + '>' + t[1] + ' (' + t[2] + ')</button>').join('') + '</div>' +
+      '<div id="vTbl">' + tableHtml(cols, list, { empty: 'ไม่มีรายการในกลุ่มนี้', actions: [{ a: 'edit', l: 'แก้ไข', show: r => !r.cancelled }, { a: 'cancel', l: 'ยกเลิกรายการ', show: r => !r.cancelled }, { a: 'restore', l: 'คืนรายการ', show: r => r.cancelled }] }) + '</div></div>';
+    $$('[data-tf]', box()).forEach(b => b.onclick = () => { st.filter = b.dataset.tf; show(); });
+    const findRow = no => st.rows.find(x => x.rowNo === no);
+    bindTable($('#vTbl', box()), list, {
+      edit: r => editRow(findRow(r.rowNo)),
+      cancel: r => { findRow(r.rowNo).cancelled = true; check(); },
+      restore: r => { findRow(r.rowNo).cancelled = false; check(); }
+    });
+    $('#vRe', box()).onclick = check;
+    const eb = $('#vErr', box()); if (eb) eb.onclick = () => exportXlsx('รายงานข้อผิดพลาดนำเข้า_อสม_' + stamp(),
+      [{ key: 'rowNo', label: 'แถวในไฟล์' }, { key: 'statusText', label: 'สถานะ' }, { key: 'username', label: 'Username' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'village', label: 'หมู่บ้าน' }, { key: 'role', label: 'บทบาท' }, { key: 'errors', label: 'ข้อผิดพลาด / วิธีแก้' }, { key: 'warnings', label: 'คำเตือน' }],
+      res.rows.filter(r => r.status === 'INVALID' || r.status === 'DUPLICATE').map(r => ({ rowNo: r.rowNo, statusText: VHV_ST[r.status][0], username: r.username, full_name: r.full_name, village: r.village_id ? vhvVillageText(r.village_no, r.village_name) : '', role: r.role_input, errors: r.errors.join(' | '), warnings: r.warnings.join(' | ') })));
+    const go = $('#vGo', box());
+    go.onclick = () => busy(go, async () => {
+      const ok = await dlg.confirm('ยืนยันสร้างบัญชีใหม่ ' + s.new + ' บัญชี?', 'ระบบจะสร้างบัญชี (และทะเบียน อสม. ที่ยังไม่มี) โดยยังไม่ออกรหัสผ่าน • บัญชีเดิม ' + s.existing + ' บัญชีไม่ถูกแก้ไข • แถวที่ผิดพลาด/ซ้ำ ' + (s.invalid + s.duplicate) + ' แถวไม่ถูกสร้าง', { ok: 'สร้างบัญชี' });
+      if (!ok) return;
+      try { done(await api('VHV_IMPORT_EXECUTE', { rows: payload(), expectedNew: s.new, confirmCreate: true, fileName: st.file }, { timeout: 300000 })); }
+      catch (e) { if (e.code === 'CONFLICT') { toast(e.message, 'warn'); check(); } else showErr(e); }
+    });
+  }
+  function editRow(row) {
+    const d = row.data; const vOpts = [{ v: '', l: '— เลือกหมู่บ้าน —' }].concat(villageOpts(false).map(o => ({ v: o.v, l: o.l + ' (' + o.v + ')' })));
+    const curV = (((S.boot && S.boot.villages) || []).find(v => String(v.Village_ID).toUpperCase() === String(d.village_id || '').toUpperCase()) || {}).Village_ID || '';
+    const roleIn = String(d.role || '').toUpperCase().replace(/[\s.]/g, '');
+    formModal({ title: 'แก้ไขแถวที่ ' + row.rowNo, size: 'lg',
+      intro: '<div class="note-box mb">แก้ไขเฉพาะในหน้าจอนี้ (ไม่แก้ไฟล์ต้นฉบับ) แล้วระบบจะตรวจสอบใหม่ทั้งไฟล์ • ห้ามใส่เลขบัตรประชาชนหรือรหัสผ่าน</div>',
+      fields: [{ k: 'username', l: 'Username (เว้นว่าง = สร้างอัตโนมัติ)', maxlen: 30, ac: 'off' }, { k: 'first_name', l: 'ชื่อ', req: true, maxlen: 60 }, { k: 'last_name', l: 'นามสกุล', req: true, maxlen: 60 },
+        { k: 'phone', l: 'เบอร์โทรศัพท์', req: true, type: 'tel', maxlen: 15 }, { k: 'village_id', l: 'หมู่บ้าน', type: 'select', opts: vOpts, req: true },
+        { k: 'role', l: 'บทบาท', type: 'select', opts: [{ v: '', l: '— เลือก —' }].concat(VHV_ROLE_OPTS), req: true }, { k: 'status', l: 'สถานะ', type: 'select', opts: [{ v: 'ACTIVE', l: 'ACTIVE — ใช้งาน' }, { v: 'INACTIVE', l: 'INACTIVE — ระงับ' }] },
+        { k: 'line_user_id', l: 'LINE User ID (ไม่บังคับ)', maxlen: 40, ac: 'off' }],
+      values: { username: d.username === '#CID#' ? '' : d.username, first_name: d.first_name === '#CID#' ? '' : d.first_name, last_name: d.last_name === '#CID#' ? '' : d.last_name, phone: d.phone === '#CID#' ? '' : d.phone, village_id: curV,
+        role: ['VHV', 'VHV_PRESIDENT', 'OFFICER'].includes(roleIn) ? roleIn : (roleIn === 'VOLUNTEER' || roleIn === 'อสม' ? 'VHV' : roleIn === 'STAFF' ? 'OFFICER' : ''), status: /^INACTIVE$|ระงับ/i.test(d.status || '') ? 'INACTIVE' : 'ACTIVE', line_user_id: d.line_user_id === '#CID#' ? '' : d.line_user_id },
+      validate: x => { const er = {}; Object.keys(x).forEach(k => { if (/^\d{13}$/.test(String(x[k] || '').replace(/[\s-]/g, ''))) er[k] = 'ห้ามใส่เลขบัตรประชาชน'; }); return er; },
+      submitText: 'บันทึกและตรวจสอบใหม่', success: false,
+      onSubmit: async x => { const v = ((S.boot && S.boot.villages) || []).find(z => z.Village_ID === x.village_id) || {}; row.data = Object.assign({}, x, { moo: v.Village_No || '', village_name: v.Village_Name || '' }); },
+      done: () => check() });
+  }
+  async function done(r) {
+    try { const b = await api('REFRESH_MASTER_DATA', {}, { quiet: true }); if (b && b.villages) S.boot = Object.assign(S.boot, { villages: b.villages, volunteers: b.volunteers }); } catch (e) { /* ใช้ข้อมูลเดิมไปก่อน */ }
+    $('#vFile', host).value = ''; st.rows = []; st.res = null;
+    box().innerHTML = '<div class="card"><div class="card-h"><h3>' + ic('check', 18) + ' สร้างบัญชีสำเร็จ</h3><span class="muted small">ชุดนำเข้า ' + esc(r.Import_ID) + '</span></div><div class="card-b">' +
+      vhvKpis([['สร้างบัญชีใหม่', r.created.length], ['ผูกกับทะเบียน อสม. เดิม', r.volunteersLinked], ['สร้างทะเบียน อสม. ใหม่', r.volunteersCreated], ['มีบัญชีอยู่แล้ว (ไม่แก้ไข)', r.summary.existing], ['ไม่นำเข้า (ผิดพลาด/ซ้ำ)', r.summary.invalid + r.summary.duplicate]]) +
+      '<div class="warn-box mb">บัญชีใหม่ยัง <b>เข้าสู่ระบบไม่ได้</b> จนกว่าจะออกรหัสผ่านชั่วคราว — ไปที่ "บัญชี อสม. / ส่งมอบรหัส" เลือกหมู่บ้าน แล้วออกรหัสผ่านพร้อมพิมพ์บัตรหรือส่ง LINE ทีละชุด (ครั้งละไม่เกิน 30 คน)</div>' +
+      '<div class="btns mb">' + (canAny(['credential.issue', 'user.manage']) ? '<a class="btn" href="#/vhvaccounts">' + ic('key', 15) + ' ไปออกรหัสผ่านและส่งมอบ</a>' : '') + '</div>' +
+      tableHtml([{ k: 'Username', l: 'Username', f: x => '<b>' + esc(x.Username) + '</b>' }, { k: 'Full_Name', l: 'ชื่อ-นามสกุล' }, { k: 'Role', l: 'บทบาท', f: x => esc(L.role[x.Role] || x.Role) }, { k: 'Status', l: 'สถานะ', f: x => x.Status === 'ACTIVE' ? chip('ใช้งาน', 'good') : chip('ระงับ', 'mute') }], r.created) + '</div></div>';
+  }
+}
+
+/* ---------- พิมพ์บัตร / ข้อความ LINE ---------- */
+let qrLoading = null;
+function loadQr() {
+  if (window.qrcode) return Promise.resolve(true);
+  if (!qrLoading) qrLoading = new Promise(res => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = () => res(!!window.qrcode); s.onerror = () => { qrLoading = null; res(false); }; document.head.appendChild(s); });
+  return qrLoading;
+}
+/** QR Code มีเฉพาะ URL เว็บไซต์ (สร้างในเบราว์เซอร์ — ไม่ส่งข้อมูลใดไปบริการภายนอก) */
+async function qrSvg(url) {
+  if (!(await loadQr())) return '';
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag(3, 0); } catch (e) { return ''; }
+}
+function vhvLineMessage(x, site) {
+  return 'แจ้งข้อมูลเข้าใช้งานระบบ BN SMART ELDERLY CARE\n\nชื่อ-นามสกุล: ' + x.Full_Name + '\nหมู่บ้าน: ' + vhvVillageText(x.Village_No, x.Village_Name) + '\nUsername: ' + x.Username + '\nTemporary Password: ' + x.tempPassword +
+    '\n\nเว็บไซต์: ' + site + '\n\nวิธีใช้งาน:\n1. เปิดเว็บไซต์\n2. กรอก Username\n3. กรอก Password ชั่วคราว\n4. ตั้งรหัสผ่านใหม่เมื่อเข้าใช้งานครั้งแรก\n\nกรุณาเก็บข้อมูลนี้เป็นความลับ ห้ามส่งต่อให้บุคคลอื่น';
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) { /* ลองวิธีสำรอง */ }
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.value = ''; ta.remove(); return ok;
+}
+/** พิมพ์บัตรใน iframe ชั่วคราว (A4, 8 ใบต่อแผ่น, เส้นประสำหรับตัด) — ไม่สร้างไฟล์ PDF และล้างเนื้อหาทันทีหลังสั่งพิมพ์ */
+async function printVhvCards(items, site) {
+  const svg = await qrSvg(site);
+  if (!svg) toast('สร้าง QR Code ไม่ได้ (ไม่มีอินเทอร์เน็ต) — บัตรจะแสดงเฉพาะ URL', 'warn');
+  const card = x => '<div class="cd"><div class="hd"><b>BN SMART ELDERLY CARE</b><span>บัตรข้อมูลเข้าใช้งานสำหรับ อสม.</span></div><div class="bd"><div class="inf">' +
+    '<div class="nm">' + esc(x.Full_Name) + '</div><div class="vl">' + esc(vhvVillageText(x.Village_No, x.Village_Name)) + '</div>' +
+    '<div class="lb">Username</div><div class="mono">' + esc(x.Username) + '</div><div class="lb">รหัสผ่านชั่วคราว (Temporary Password)</div><div class="mono">' + esc(x.tempPassword) + '</div></div>' +
+    '<div class="qr">' + (svg || '<div class="noqr">QR Code<br>ไม่พร้อม</div>') + '<div class="cap">สแกนเพื่อเปิดเว็บไซต์</div></div></div>' +
+    '<div class="url">เว็บไซต์: ' + esc(site) + '</div>' +
+    '<div class="st">วิธีเข้าใช้ครั้งแรก: 1) เปิดเว็บไซต์หรือสแกน QR 2) กรอก Username 3) กรอกรหัสผ่านชั่วคราว 4) ตั้งรหัสผ่านใหม่ของตนเอง</div>' +
+    '<div class="wn">⚠ ต้องเปลี่ยนรหัสผ่านเมื่อเข้าใช้ครั้งแรก • เก็บบัตรเป็นความลับ ห้ามให้ผู้อื่นหรือถ่ายรูปส่งต่อ</div></div>';
+  const pages = []; for (let i = 0; i < items.length; i += 8) pages.push('<div class="pg">' + items.slice(i, i + 8).map(card).join('') + '</div>');
+  const html = '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>บัตรข้อมูลเข้าใช้งาน อสม.</title><style>' +
+    '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:"Sarabun","Leelawadee UI","Leelawadee","Tahoma","Noto Sans Thai",sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{display:grid;grid-template-columns:97mm 97mm;grid-auto-rows:69mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}' +
+    '.cd{border:1px dashed #444;padding:3mm 4mm;overflow:hidden;font-size:9pt;line-height:1.3;display:flex;flex-direction:column;gap:1.2mm;break-inside:avoid}' +
+    '.hd{display:flex;flex-direction:column;border-bottom:1.5px solid #047857;padding-bottom:1mm}.hd b{font-size:11pt;color:#047857;letter-spacing:.3px}.hd span{font-size:9.5pt;font-weight:700}' +
+    '.bd{display:flex;gap:3mm}.inf{flex:1;min-width:0}.nm{font-size:12pt;font-weight:700}.vl{font-size:9.5pt;margin-bottom:1mm}.lb{font-size:8pt;color:#333}' +
+    '.mono{font-family:Consolas,"Courier New",monospace;font-size:14pt;font-weight:700;letter-spacing:1.2px;word-break:break-all}' +
+    '.qr{width:25mm;flex:0 0 25mm;text-align:center}.qr svg{width:25mm;height:25mm}.cap{font-size:7pt}.noqr{border:1px solid #999;height:25mm;display:flex;align-items:center;justify-content:center;font-size:8pt}' +
+    '.url{font-size:7.5pt;word-break:break-all}.st{font-size:8pt}.wn{font-size:8pt;font-weight:700;border:1px solid #b45309;border-radius:2mm;padding:.6mm 1.5mm;margin-top:auto}' +
+    '</style></head><body>' + pages.join('') + '</body></html>';
+  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.title = 'print';
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close();
+  await new Promise(r => setTimeout(r, 400));
+  try { w.focus(); w.print(); } catch (e) { toast('สั่งพิมพ์ไม่สำเร็จ: ' + e.message, 'err'); }
+  setTimeout(() => { try { w.document.body.innerHTML = ''; } catch (e) { /* ignore */ } f.remove(); }, 1500);
+}
+/** ยืนยันการได้รับ (SENT) — ต้องติ๊กยืนยันว่าผู้รับได้รับจริง */
+function vhvConfirmReceived(users, defCh, batchId) {
+  return new Promise(resolve => {
+    const who = users.length === 1 ? esc(users[0].Full_Name) + ' (' + esc(users[0].Username) + ')' : users.length + ' บัญชี';
+    const m = openModal({ title: 'ยืนยันว่าได้รับข้อมูลเข้าใช้งานแล้ว', size: 'sm', noFocus: true,
+      body: '<p class="mb"><b>' + who + '</b></p><div class="field"><label>ส่งมอบทางช่องทาง</label><div class="opts">' + ['PRINT', 'LINE', 'IN_PERSON'].map(c => '<label class="opt' + (c === defCh ? ' on' : '') + '"><input type="radio" name="_ch" value="' + c + '"' + (c === defCh ? ' checked' : '') + '> ' + L.channel[c] + '</label>').join('') + '</div></div>' +
+        '<label class="opt mt" style="white-space:normal;align-items:flex-start"><input type="checkbox" data-att> ยืนยันว่าผู้รับได้รับข้อมูลแล้วจริง (เช่น รับบัตรกับมือ หรือตอบกลับใน LINE ส่วนตัว) — การเปิด LINE หรือคัดลอกข้อความเพียงอย่างเดียวไม่ถือว่าส่งสำเร็จ</label><div class="ferr" data-e></div>',
+      footer: '<button class="btn sec" data-n>ยกเลิก</button><button class="btn" data-y>' + ic('check', 15) + ' บันทึก</button>', onClose: () => resolve(null) });
+    bindChecks(m.el);
+    $('[data-n]', m.el).onclick = () => m.close();
+    const yb = $('[data-y]', m.el);
+    yb.onclick = () => busy(yb, async () => {
+      if (!$('[data-att]', m.el).checked) { $('[data-e]', m.el).textContent = 'กรุณาติ๊กยืนยันว่าผู้รับได้รับแล้วจริง'; return; }
+      const ch = ($('input[name=_ch]:checked', m.el) || {}).value || 'OTHER';
+      try {
+        const r = await api('UPDATE_DELIVERY_STATUS', { User_IDs: users.map(u => u.User_ID), Status: 'SENT', Channel: ch, attest: true, Batch_ID: batchId || '' });
+        m.close(true); toast('บันทึกการได้รับแล้ว ' + r.updated + ' บัญชี' + (r.skipped.length ? ' (ข้าม ' + r.skipped.length + ': ' + r.skipped.map(x => (x.Username || '') + ' ' + x.reason).join(', ') + ')' : ''), r.skipped.length ? 'warn' : 'ok');
+        resolve({ r: r, ch: ch });
+      } catch (e) { showErr(e); }
+    });
+  });
+}
+/** หน้าต่างส่งมอบ: แสดงรหัสผ่านทีละคน, คัดลอก/เปิด LINE, พิมพ์บัตร, ยืนยันการได้รับ — ปิดแล้วรหัสผ่านถูกล้างจากหน่วยความจำ */
+function openHandover(res, onClosed) {
+  const items = res.items.map(x => Object.assign({ dStatus: 'PENDING', dChannel: '' }, x));
+  const site = res.siteUrl || CONFIG.GAS_API_URL;
+  let shownIdx = -1, hideTimer = null, closed = false;
+  const stChip = x => x.dStatus === 'SENT' ? chip('ได้รับแล้ว', 'good', 'check') : x.dStatus === 'PREPARED' ? chip('เตรียมแล้ว: ' + (L.channel[x.dChannel] || ''), 'info') : x.dStatus === 'FAILED' ? chip('ส่งไม่สำเร็จ', 'crit') : chip('รอส่งมอบ', 'warn');
+  const m = openModal({ title: 'ส่งมอบข้อมูลเข้าใช้งาน (' + items.length + ' บัญชี)', size: 'lg', sticky: true, noFocus: true,
+    body: '<div class="crit-box mb"><b>รหัสผ่านแสดงครั้งเดียว</b> — เมื่อปิดหน้าต่างนี้จะเรียกดูรหัสผ่านไม่ได้อีก (ต้องออกรหัสใหม่) • ห้ามถ่ายภาพหน้าจอ • ห้ามส่งรหัสผ่านในกลุ่ม LINE</div>' +
+      '<div class="btns mb"><button class="btn" data-printall>' + ic('print', 15) + ' พิมพ์บัตรทั้งชุด (' + items.length + ' ใบ, A4 8 ใบ/แผ่น)</button><button class="btn sec" data-sentall>' + ic('check', 15) + ' ยืนยันว่ามอบบัตรครบแล้ว</button></div><div data-list></div>',
+    footer: '<span class="muted small" style="flex:1">ชุด ' + esc(res.Batch_ID) + ' • ทุกการกระทำบันทึกประวัติโดยไม่มีรหัสผ่าน</span><button class="btn" data-done>เสร็จสิ้นและปิด</button>' });
+  const listEl = $('[data-list]', m.el);
+  const render = () => {
+    listEl.innerHTML = items.map((x, i) => '<div class="handover-row" data-u="' + i + '"><div class="who"><b>' + esc(x.Full_Name) + '</b><div class="muted small">' + esc(vhvVillageText(x.Village_No, x.Village_Name)) + (x.Phone ? ' • โทร ' + esc(x.Phone) : '') + '</div><div class="mt" style="margin-top:6px">' + stChip(x) + '</div></div>' +
+      '<div class="pwbox"><div class="muted small">Username</div><div class="pw-mono">' + esc(x.Username) + '</div><div class="muted small">รหัสผ่านชั่วคราว</div><div class="pw-mono" data-pw>' + (i === shownIdx ? esc(x.tempPassword) : '••••••••••••') + '</div>' +
+      '<button class="btn sm ghost" data-a="show" data-i="' + i + '">' + ic(i === shownIdx ? 'eyeoff' : 'eye', 14) + (i === shownIdx ? ' ซ่อน' : ' แสดงรหัส') + '</button></div>' +
+      '<div class="btns" style="flex:1 1 100%"><button class="btn sm sec" data-a="copy" data-i="' + i + '">คัดลอกข้อความ LINE</button><button class="btn sm sec" data-a="line" data-i="' + i + '">เปิด LINE (แชตส่วนตัว)</button><button class="btn sm sec" data-a="print" data-i="' + i + '">' + ic('print', 13) + ' พิมพ์บัตร</button>' +
+      (x.dStatus !== 'SENT' ? '<button class="btn sm" data-a="sent" data-i="' + i + '">' + ic('check', 13) + ' ยืนยันได้รับแล้ว</button><button class="btn sm ghost" data-a="fail" data-i="' + i + '">ส่งไม่สำเร็จ</button>' : '') + '</div></div>').join('');
+  };
+  render();
+  const markPrepared = async (list, ch) => {
+    const todo = list.filter(x => x.dStatus !== 'SENT'); if (!todo.length) return;
+    try { await api('UPDATE_DELIVERY_STATUS', { User_IDs: todo.map(x => x.User_ID), Status: 'PREPARED', Channel: ch, Batch_ID: res.Batch_ID }, { quiet: true }); todo.forEach(x => { x.dStatus = 'PREPARED'; x.dChannel = ch; }); render(); }
+    catch (e) { showErr(e); }
+  };
+  const confirmRecipient = x => dlg.confirm('ยืนยันผู้รับก่อนส่ง', 'ส่งให้: ' + x.Full_Name + ' (' + x.Username + ') ' + vhvVillageText(x.Village_No, x.Village_Name) + (x.Phone ? ' โทร ' + x.Phone : '') + ' — ส่งในแชตส่วนตัวของบุคคลนี้เท่านั้น ห้ามส่งในกลุ่ม LINE', { icon: 'warning', ok: 'ผู้รับถูกต้อง' });
+  listEl.onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i; const x = items[i]; if (!x || closed) return;
+    const a = b.dataset.a;
+    if (a === 'show') { clearTimeout(hideTimer); shownIdx = shownIdx === i ? -1 : i; render(); if (shownIdx >= 0) hideTimer = setTimeout(() => { shownIdx = -1; if (!closed) render(); }, 30000); return; }
+    if (a === 'copy') {
+      if (!(await confirmRecipient(x))) return;
+      const msg = vhvLineMessage(x, site);
+      if (await copyText(msg)) toast('คัดลอกข้อความแล้ว — วางในแชต LINE ส่วนตัวของ ' + x.Full_Name);
+      else { const mm = openModal({ title: 'คัดลอกข้อความด้วยตนเอง', size: 'sm', body: '<div class="note-box mb">เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ — กดค้างที่ข้อความแล้วเลือก "คัดลอก"</div><textarea class="inp" rows="12" readonly data-t></textarea>', footer: '<button class="btn" data-x>ปิด</button>' }); const t = $('[data-t]', mm.el); t.value = msg; t.select(); $('[data-x]', mm.el).onclick = () => { t.value = ''; mm.close(); }; }
+      markPrepared([x], 'LINE'); return;
+    }
+    if (a === 'line') {
+      if (!(await confirmRecipient(x))) return;
+      window.open('https://line.me/R/share?text=' + encodeURIComponent(vhvLineMessage(x, site)), '_blank', 'noopener');
+      toast('เปิด LINE แล้ว — เลือกแชตส่วนตัวของ ' + x.Full_Name + ' เท่านั้น • ระบบยังไม่ถือว่าส่งสำเร็จจนกว่าจะกด "ยืนยันได้รับแล้ว"', 'warn');
+      markPrepared([x], 'LINE'); return;
+    }
+    if (a === 'print') { await printVhvCards([x], site); markPrepared([x], 'PRINT'); return; }
+    if (a === 'sent') { const r = await vhvConfirmReceived([x], x.dChannel || 'PRINT', res.Batch_ID); if (r && r.r.updated) { x.dStatus = 'SENT'; x.dChannel = r.ch; render(); } return; }
+    if (a === 'fail') {
+      const note = await dlg.prompt('บันทึกว่าส่งไม่สำเร็จ: ' + x.Full_Name, { label: 'สาเหตุ (ไม่บังคับ — ห้ามใส่รหัสผ่าน)', ok: 'บันทึก', placeholder: 'เช่น ไม่พบ LINE / ไม่อยู่บ้าน' });
+      if (note === null) return;
+      try { await api('UPDATE_DELIVERY_STATUS', { User_IDs: [x.User_ID], Status: 'FAILED', Channel: x.dChannel || 'OTHER', Note: note, Batch_ID: res.Batch_ID }); x.dStatus = 'FAILED'; render(); toast('บันทึกแล้ว — ส่งมอบใหม่ได้ภายในหน้าต่างนี้ หรือออกรหัสใหม่ภายหลัง'); } catch (err) { showErr(err); }
+    }
+  };
+  const pa = $('[data-printall]', m.el);
+  pa.onclick = () => busy(pa, async () => { await printVhvCards(items, site); await markPrepared(items, 'PRINT'); });
+  $('[data-sentall]', m.el).onclick = async () => { const todo = items.filter(x => x.dStatus !== 'SENT'); if (!todo.length) { toast('ยืนยันครบทุกบัญชีแล้ว'); return; } const r = await vhvConfirmReceived(todo, 'PRINT', res.Batch_ID); if (r) { todo.forEach(x => { if (!r.r.skipped.some(s => s.User_ID === x.User_ID)) { x.dStatus = 'SENT'; x.dChannel = r.ch; } }); render(); } };
+  // Session หมดอายุ/ออกจากระบบ → Modal ถูกลบโดยระบบ: ล้างรหัสผ่านและตัวดักเหตุการณ์ด้วย
+  const gone = () => { if (m.el.isConnected) return false; closed = true; items.forEach(x => { x.tempPassword = null; }); res.items.forEach(x => { x.tempPassword = null; }); document.removeEventListener('keydown', onKey, true); window.removeEventListener('beforeunload', onUnload); return true; };
+  const onKey = e => { if (gone()) return; if (e.key === 'Escape' && !closed && !(window.Swal && Swal.isVisible())) { e.stopImmediatePropagation(); e.preventDefault(); } };
+  const onUnload = e => { if (gone()) return; if (!closed) { e.preventDefault(); e.returnValue = ''; } };
+  document.addEventListener('keydown', onKey, true); window.addEventListener('beforeunload', onUnload);
+  const finish = async () => {
+    const pending = items.filter(x => x.dStatus !== 'SENT').length;
+    if (!(await dlg.confirm('ปิดหน้าต่างส่งมอบ?', (pending ? 'ยังมี ' + pending + ' บัญชีที่ยังไม่ยืนยันการได้รับ — ' : '') + 'เมื่อปิดแล้วจะดูรหัสผ่านชุดนี้ไม่ได้อีก หากยังส่งมอบไม่ได้ต้อง "ออกรหัสใหม่"', { icon: 'warning', ok: 'ปิดหน้าต่าง', danger: pending > 0 }))) return;
+    closed = true; clearTimeout(hideTimer);
+    items.forEach(x => { x.tempPassword = null; }); res.items.forEach(x => { x.tempPassword = null; });
+    listEl.innerHTML = '';
+    document.removeEventListener('keydown', onKey, true); window.removeEventListener('beforeunload', onUnload);
+    m.close(true); if (onClosed) onClosed();
+  };
+  $('[data-done]', m.el).onclick = finish; $('[data-close]', m.el).onclick = finish;
+  return m;
+}
+
+ROUTES.vhvaccounts = { title: 'บัญชี อสม. / ส่งมอบรหัส', render: renderVhvAccounts };
+function renderVhvAccounts(host) {
+  const st = { data: null, sel: new Set(), f: { q: '', village: '', role: '', acc: '', cred: '', dlv: '' } };
+  const canIssue = can('credential.issue'), canManage = can('user.manage');
+  host.innerHTML = pageHead('บัญชี อสม. และการส่งมอบข้อมูลเข้าใช้งาน', 'ออกรหัสผ่านชั่วคราว (แสดงครั้งเดียว) • พิมพ์บัตร A4 • เตรียมข้อความ LINE ส่วนตัวทีละคน • ติดตามการเข้าใช้งานครั้งแรก',
+    (can('user.import') ? '<a class="btn sec" href="#/vhvimport">' + ic('upload', 15) + ' นำเข้า อสม. จาก Excel</a>' : '') + '<button class="btn sec" id="aRef">' + ic('refresh', 15) + ' รีเฟรช</button>') + '<div id="aBody">' + skeleton(8) + '</div>';
+  $('#aRef', host).onclick = () => load();
+  const body = () => $('#aBody', host);
+  const seq = S.pageSeq;
+  async function load() {
+    body().innerHTML = skeleton(8);
+    try { st.data = await api('GET_VHV_ACCOUNTS'); if (seq !== S.pageSeq) return; const ids = new Set(st.data.items.map(x => x.User_ID)); st.sel.forEach(id => { if (!ids.has(id)) st.sel.delete(id); }); render(); }
+    catch (e) { if (seq !== S.pageSeq) return; body().innerHTML = '<div class="card">' + errHtml(e) + '</div>'; const rb = $('[data-retry]', body()); if (rb) rb.onclick = load; }
+  }
+  const match = x => {
+    const f = st.f;
+    if (f.q && (x.Full_Name + ' ' + x.Username + ' ' + (x.Phone || '')).toLowerCase().indexOf(f.q.toLowerCase()) < 0) return false;
+    if (f.village && x.Village_ID !== f.village) return false;
+    if (f.role && x.Role !== f.role) return false;
+    if (f.acc === 'ACTIVE' && (x.Status !== 'ACTIVE' || x.Is_Locked)) return false;
+    if (f.acc === 'INACTIVE' && x.Status === 'ACTIVE') return false;
+    if (f.acc === 'LOCKED' && !x.Is_Locked) return false;
+    if (f.cred === 'notissued' && x.Credential_Status !== 'NOT_ISSUED') return false;
+    if (f.cred === 'notreceived' && !(x.Status === 'ACTIVE' && !x.Received)) return false;
+    if (f.cred === 'temp' && x.Credential_Status !== 'ISSUED') return false;
+    if (f.cred === 'never' && x.Logged_In) return false;
+    if (f.cred === 'first' && !x.Logged_In) return false;
+    if (f.cred === 'changed' && x.Credential_Status !== 'CHANGED') return false;
+    if (f.dlv && x.Delivery_Status !== f.dlv) return false;
+    return true;
+  };
+  const selectable = x => canIssue && x.Status === 'ACTIVE' && !x.Is_Self;
+  function render() {
+    const d = st.data, s = d.summary; const site = d.siteUrl || CONFIG.GAS_API_URL;
+    const sel = (k, l, opts, w) => '<div class="field' + (w ? ' ' + w : '') + '"><label>' + l + '</label><select class="inp" data-f="' + k + '">' + opts.map(o => '<option value="' + esc(o.v) + '"' + (st.f[k] === o.v ? ' selected' : '') + '>' + esc(o.l) + '</option>').join('') + '</select></div>';
+    body().innerHTML = (!d.siteUrl ? '<div class="warn-box mb">ยังไม่ได้ตั้งค่า URL เว็บไซต์สำหรับ อสม. (PUBLIC_SITE_URL ในเมนู จัดการระบบ > ตั้งค่าระบบ) — บัตรและข้อความ LINE จะใช้ URL ของ Web App: <b style="word-break:break-all">' + esc(site) + '</b></div>' : '') +
+      '<div class="note-box mb">LINE: ยังไม่มี LINE Official Account จึงใช้วิธี "คัดลอกข้อความ" หรือ "เปิด LINE" แล้วเลือกแชตส่วนตัวของผู้รับทีละคน • สถานะ "ได้รับแล้ว" บันทึกเมื่อผู้ดูแลยืนยัน หรือเมื่อ อสม. เข้าสู่ระบบสำเร็จ • ห้ามส่งรหัสผ่านในกลุ่ม LINE</div>' +
+      vhvKpis([['อสม. ในทะเบียน (ใช้งาน)', s.volunteers], ['อสม. ที่ยังไม่มีบัญชี', s.volunteersNoAccount], ['บัญชีที่สร้างแล้ว', s.accounts, 'all'], ['ยังไม่ออกรหัสผ่าน', s.notIssued, 'notissued'], ['ยังไม่ได้รับข้อมูลเข้าใช้', s.notReceived, 'notreceived'],
+        ['ยังไม่เคยเข้าใช้งาน', s.neverLoggedIn, 'never'], ['เข้าใช้งานครั้งแรกแล้ว', s.firstLoginDone, 'first'], ['เปลี่ยนรหัสผ่านแล้ว', s.passwordChanged, 'changed'], ['ถูกระงับ', s.suspended, 'suspended'], ['ถูกล็อกชั่วคราว', s.locked, 'locked']]) +
+      '<details class="card mb"><summary class="card-h" style="cursor:pointer"><h3>จำนวนบัญชีแยกตามหมู่บ้าน</h3></summary>' +
+      tableHtml([{ k: 'v', l: 'หมู่บ้าน', f: r => esc(vhvVillageText(r.Village_No, r.Village_Name)) }, { k: 'volunteers', l: 'อสม. ในทะเบียน', num: 1 }, { k: 'accounts', l: 'บัญชี', num: 1 }, { k: 'notIssued', l: 'ยังไม่ออกรหัส', num: 1 }, { k: 'notReceived', l: 'ยังไม่ได้รับ', num: 1 }, { k: 'firstLoginDone', l: 'เข้าใช้ครั้งแรกแล้ว', num: 1 }, { k: 'passwordChanged', l: 'เปลี่ยนรหัสแล้ว', num: 1 }, { k: 'suspended', l: 'ระงับ', num: 1 }],
+        d.byVillage, { empty: 'ยังไม่มีบัญชี อสม.', actions: [{ a: 'vf', l: 'ดูรายชื่อ' }] }) + '</details>' +
+      '<div class="card"><div class="card-b"><div class="filters">' +
+      '<div class="field w-lg"><label>ค้นหา ชื่อ-นามสกุล / Username / เบอร์</label><input class="inp" data-f="q" value="' + esc(st.f.q) + '" placeholder="พิมพ์เพื่อค้นหา"></div>' +
+      sel('village', 'หมู่บ้าน / หมู่ที่', villageOpts(true)) + sel('role', 'บทบาท', [{ v: '', l: 'ทุกบทบาท' }, { v: 'VOLUNTEER', l: 'อสม.' }, { v: 'VHV_PRESIDENT', l: 'ประธาน อสม.' }, { v: 'STAFF', l: 'เจ้าหน้าที่' }]) +
+      sel('acc', 'สถานะบัญชี', [{ v: '', l: 'ทั้งหมด' }, { v: 'ACTIVE', l: 'ใช้งาน' }, { v: 'INACTIVE', l: 'ระงับ' }, { v: 'LOCKED', l: 'ถูกล็อกชั่วคราว' }]) +
+      sel('cred', 'การเข้าใช้งานครั้งแรก', [{ v: '', l: 'ทั้งหมด' }, { v: 'notissued', l: 'ยังไม่ออกรหัสผ่าน' }, { v: 'notreceived', l: 'ยังไม่ได้รับข้อมูลเข้าใช้' }, { v: 'temp', l: 'ใช้รหัสชั่วคราวอยู่' }, { v: 'never', l: 'ยังไม่เคยเข้าใช้งาน' }, { v: 'first', l: 'เข้าใช้งานครั้งแรกแล้ว' }, { v: 'changed', l: 'เปลี่ยนรหัสผ่านแล้ว' }], 'w-lg') +
+      sel('dlv', 'สถานะส่งมอบ', [{ v: '', l: 'ทั้งหมด' }].concat(Object.keys(L.delivery).map(k => ({ v: k, l: L.delivery[k] })))) +
+      '</div></div>' + (canIssue ? '<div class="card-b" style="border-top:1px solid var(--line)" id="aBulk"></div>' : '') + '<div id="aTbl"></div></div>';
+    $$('[data-f]', body()).forEach(el => { const fire = () => { st.f[el.dataset.f] = el.value.trim(); table(); }; el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', el.tagName === 'INPUT' ? debounce(fire, 250) : fire); });
+    $$('[data-kf]', body()).forEach(k => { const go = () => { const v = k.dataset.kf; Object.assign(st.f, { acc: '', cred: '', dlv: '' }); if (v === 'suspended') st.f.acc = 'INACTIVE'; else if (v === 'locked') st.f.acc = 'LOCKED'; else if (v !== 'all') st.f.cred = v; render(); $('#aTbl', host).scrollIntoView({ behavior: 'smooth', block: 'start' }); }; k.onclick = go; k.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+    const vt = $('details .tbl-wrap', body()); if (vt) bindTable(vt.parentNode, d.byVillage, { vf: r => { st.f.village = r.Village_ID; render(); } });
+    table();
+  }
+  function table() {
+    const d = st.data; const list = d.items.filter(match);
+    const credChip = x => x.Credential_Status === 'NOT_ISSUED' ? chip('ยังไม่ออกรหัส', 'mute') : x.Credential_Status === 'CHANGED' ? chip('ตั้งรหัสเองแล้ว', 'good', 'check') : chip('รหัสชั่วคราว', 'warn');
+    const dlvChip = x => x.Credential_Status === 'NOT_ISSUED' ? '<span class="muted">–</span>' : x.Received ? chip('ได้รับแล้ว', 'good', 'check') : x.Delivery_Status === 'PREPARED' ? chip('เตรียมแล้ว ยังไม่ยืนยัน', 'info') : x.Delivery_Status === 'FAILED' ? chip('ส่งไม่สำเร็จ', 'crit') : chip('รอส่งมอบ', 'warn');
+    const cols = (canIssue ? [{ k: '_s', l: 'เลือก', f: x => selectable(x) ? '<input type="checkbox" data-sel="' + esc(x.User_ID) + '"' + (st.sel.has(x.User_ID) ? ' checked' : '') + ' aria-label="เลือก ' + esc(x.Full_Name) + '" style="width:20px;height:20px">' : '' }] : []).concat([
+      { k: 'Username', l: 'Username', f: x => '<b>' + esc(x.Username) + '</b>' + (x.Is_Self ? ' ' + chip('คุณ', 'info') : '') },
+      { k: 'Full_Name', l: 'ชื่อ-นามสกุล', f: x => esc(x.Full_Name) + (x.Phone ? '<div class="muted small">' + esc(x.Phone) + '</div>' : '') },
+      { k: 'v', l: 'หมู่บ้าน', f: x => esc(vhvVillageText(x.Village_No, x.Village_Name)) }, { k: 'Role', l: 'บทบาท', f: x => esc(L.role[x.Role] || x.Role) },
+      { k: 'Status', l: 'บัญชี', f: x => (x.Status === 'ACTIVE' ? chip('ใช้งาน', 'good') : chip('ระงับ', 'mute')) + (x.Is_Locked ? ' ' + chip('ถูกล็อก', 'crit', 'lock') : '') },
+      { k: 'cred', l: 'รหัสผ่าน', f: x => credChip(x) + (x.Credential_Issued_At && x.Credential_Status === 'ISSUED' ? '<div class="muted small">ออกเมื่อ ' + thDateTime(x.Credential_Issued_At) + '</div>' : '') },
+      { k: 'dlv', l: 'ส่งมอบ', f: x => dlvChip(x) + (x.Delivery_Channel && x.Credential_Status !== 'NOT_ISSUED' ? '<div class="muted small">' + esc(L.channel[x.Delivery_Channel] || x.Delivery_Channel) + '</div>' : '') },
+      { k: 'first', l: 'เข้าใช้ครั้งแรก', f: x => x.First_Login_At ? thDateTime(x.First_Login_At) : x.Last_Login ? thDateTime(x.Last_Login) : '<span class="muted">ยังไม่เคย</span>' }]);
+    const tb = $('#aTbl', host);
+    tb.innerHTML = '<div class="card-b muted small" style="padding-bottom:0">แสดง ' + list.length + ' จาก ' + d.items.length + ' บัญชี</div>' + tableHtml(cols, list, { empty: 'ไม่พบบัญชีตามเงื่อนไข', actions: [
+      { a: 'issue', l: 'ออกรหัส', kind: '', show: x => selectable(x) && x.Credential_Status === 'NOT_ISSUED' }, { a: 'issue', l: 'ออกรหัสใหม่', show: x => selectable(x) && x.Credential_Status !== 'NOT_ISSUED' },
+      { a: 'recv', l: 'ยืนยันได้รับ', show: x => canIssue && x.Credential_Status === 'ISSUED' && !x.Received }, { a: 'log', l: 'ประวัติ' },
+      { a: 'unlock', l: 'ปลดล็อก', show: x => canManage && x.Is_Locked }, { a: 'susp', l: 'ระงับ', kind: 'ghost', show: x => canManage && !x.Is_Self && x.Status === 'ACTIVE' }, { a: 'act', l: 'เปิดใช้งาน', show: x => canManage && x.Status !== 'ACTIVE' }] });
+    bindTable(tb, list, {
+      issue: x => issueFlow([x.User_ID]),
+      recv: async x => { if (await vhvConfirmReceived([x], x.Delivery_Channel || 'PRINT')) load(); },
+      log: x => showLog(x),
+      unlock: async x => { try { await api('UPDATE_USER', { User_ID: x.User_ID, unlock: true }); toast('ปลดล็อกแล้ว'); load(); } catch (e) { showErr(e); } },
+      susp: async x => { if (!(await dlg.confirm('ระงับบัญชี ' + x.Username + '?', x.Full_Name + ' จะเข้าสู่ระบบไม่ได้และถูกออกจากระบบทุกอุปกรณ์ (ข้อมูลและประวัติไม่ถูกลบ)', { danger: true, ok: 'ระงับบัญชี' }))) return; try { await api('UPDATE_USER', { User_ID: x.User_ID, Status: 'INACTIVE' }); toast('ระงับบัญชีแล้ว'); load(); } catch (e) { showErr(e); } },
+      act: async x => { if (!(await dlg.confirm('เปิดใช้งานบัญชี ' + x.Username + '?', x.Full_Name))) return; try { await api('UPDATE_USER', { User_ID: x.User_ID, Status: 'ACTIVE' }); toast('เปิดใช้งานแล้ว'); load(); } catch (e) { showErr(e); } }
+    });
+    $$('[data-sel]', tb).forEach(cb => cb.onchange = () => { if (cb.checked) { if (st.sel.size >= d.issueMax) { cb.checked = false; toast('เลือกได้ครั้งละไม่เกิน ' + d.issueMax + ' บัญชี', 'warn'); return; } st.sel.add(cb.dataset.sel); } else st.sel.delete(cb.dataset.sel); bulk(); });
+    bulk(list);
+  }
+  function bulk(list) {
+    const bb = $('#aBulk', host); if (!bb) return;
+    list = list || st.data.items.filter(match);
+    const d = st.data; const n = st.sel.size;
+    bb.innerHTML = '<div class="btns"><span>เลือกแล้ว <b>' + n + '</b> บัญชี <span class="muted small">(ออกรหัสได้ครั้งละไม่เกิน ' + d.issueMax + ')</span></span>' +
+      '<button class="btn sm sec" data-b="pick">เลือกที่ยังไม่ได้รับในรายการนี้</button>' + (n ? '<button class="btn sm ghost" data-b="clear">ล้างการเลือก</button>' : '') +
+      '<button class="btn sm" data-b="issue"' + (n ? '' : ' disabled') + '>' + ic('key', 14) + ' ออกรหัสผ่านชั่วคราว + พิมพ์บัตร / LINE</button>' +
+      '<button class="btn sm sec" data-b="recv"' + (n ? '' : ' disabled') + '>' + ic('check', 14) + ' ยืนยันได้รับแล้ว</button></div>';
+    $('[data-b=pick]', bb).onclick = () => { st.sel.clear(); list.filter(x => selectable(x) && !x.Received).slice(0, d.issueMax).forEach(x => st.sel.add(x.User_ID)); const more = list.filter(x => selectable(x) && !x.Received).length - st.sel.size; if (more > 0) toast('เลือก ' + st.sel.size + ' บัญชีแรก (เหลืออีก ' + more + ' บัญชี — ทำเป็นชุดถัดไป)', 'warn'); table(); };
+    const cl = $('[data-b=clear]', bb); if (cl) cl.onclick = () => { st.sel.clear(); table(); };
+    $('[data-b=issue]', bb).onclick = () => issueFlow(Array.from(st.sel));
+    $('[data-b=recv]', bb).onclick = async () => { const us = d.items.filter(x => st.sel.has(x.User_ID)); const ok = us.filter(x => x.Credential_Status === 'ISSUED'); if (!ok.length) { toast('บัญชีที่เลือกยังไม่ได้ออกรหัส หรือเปลี่ยนรหัสเองแล้ว', 'warn'); return; } if (await vhvConfirmReceived(ok, 'PRINT')) { st.sel.clear(); load(); } };
+  }
+  function issueFlow(ids) {
+    const d = st.data; const users = d.items.filter(x => ids.includes(x.User_ID));
+    if (!users.length) return;
+    if (users.length > d.issueMax) { toast('ออกรหัสได้ครั้งละไม่เกิน ' + d.issueMax + ' บัญชี', 'warn'); return; }
+    const re = users.filter(x => x.Credential_Status !== 'NOT_ISSUED');
+    const m = openModal({ title: 'ออกรหัสผ่านชั่วคราว ' + users.length + ' บัญชี', size: 'lg', sticky: true, noFocus: true,
+      body: '<div class="warn-box mb">• รหัสผ่านจะแสดง <b>เพียงครั้งเดียว</b> ในหน้าต่างถัดไป ระบบไม่เก็บรหัสผ่านที่อ่านกลับได้<br>• ส่งมอบให้เจ้าของบัญชีโดยตรง (บัตรพิมพ์ / LINE แชตส่วนตัว) ห้ามส่งในกลุ่ม LINE' +
+        (re.length ? '<br>• <b>' + re.length + ' บัญชี</b>เคยออกรหัสแล้ว — รหัสเดิมจะใช้ไม่ได้ทันที และผู้ใช้จะถูกออกจากระบบ' : '') + '</div>' +
+        '<div style="max-height:260px;overflow:auto">' + tableHtml([{ k: 'Username', l: 'Username', f: x => '<b>' + esc(x.Username) + '</b>' }, { k: 'Full_Name', l: 'ชื่อ-นามสกุล' }, { k: 'v', l: 'หมู่บ้าน', f: x => esc(vhvVillageText(x.Village_No, x.Village_Name)) }, { k: 'c', l: 'สถานะรหัส', f: x => esc(L.cred[x.Credential_Status] || '') }], users) + '</div>' +
+        '<label class="opt mt" style="white-space:normal;align-items:flex-start"><input type="checkbox" data-ack> ข้าพเจ้าจะส่งมอบรหัสผ่านให้เจ้าของบัญชีโดยตรงทันที ไม่ส่งในกลุ่ม และไม่เปิดเผยแก่ผู้อื่น</label><div class="ferr" data-e></div>',
+      footer: '<button class="btn sec" data-n>ยกเลิก</button><button class="btn" data-y>' + ic('key', 15) + ' ออกรหัสผ่าน ' + users.length + ' บัญชี</button>' });
+    bindChecks(m.el);
+    $('[data-n]', m.el).onclick = () => m.close();
+    const yb = $('[data-y]', m.el);
+    yb.onclick = () => busy(yb, async () => {
+      if (!$('[data-ack]', m.el).checked) { $('[data-e]', m.el).textContent = 'กรุณาติ๊กยืนยันก่อนออกรหัสผ่าน'; return; }
+      try { const res = await api('ISSUE_CREDENTIALS', { User_IDs: users.map(x => x.User_ID), ack: true }, { timeout: 300000 }); m.close(true); st.sel.clear(); openHandover(res, load); }
+      catch (e) { if (e.code === 'VALIDATION_ERROR') $('[data-e]', m.el).textContent = e.message; else showErr(e); }
+    });
+  }
+  async function showLog(x) {
+    const m = openModal({ title: 'ประวัติบัญชี ' + x.Username, size: 'lg', body: skeleton(4) });
+    try {
+      const rows = await api('GET_CREDENTIAL_LOGS', { User_ID: x.User_ID });
+      m.body.innerHTML = '<div class="note-box mb">ประวัติไม่มีรหัสผ่านทุกกรณี</div>' + tableHtml([{ k: 'Created_At', l: 'วันเวลา', f: r => thDateTime(r.Created_At) }, { k: 'Event', l: 'เหตุการณ์', f: r => esc(CRED_EVENT[r.Event] || r.Event) }, { k: 'Channel', l: 'ช่องทาง', f: r => esc(L.channel[r.Channel] || r.Channel || '–') }, { k: 'Note', l: 'หมายเหตุ' }, { k: 'Created_By', l: 'ผู้ดำเนินการ' }], rows, { empty: 'ยังไม่มีประวัติ' });
+    } catch (e) { m.body.innerHTML = errHtml(e); }
+  }
+  load();
 }
 
 /* =====================================================================
