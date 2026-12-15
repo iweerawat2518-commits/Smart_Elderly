@@ -216,6 +216,30 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .mt{margin-top:14px}.mb{margin-bottom:14px}.muted{color:var(--ink-3)}.small{font-size:13px}.nowrap{white-space:nowrap}.right{text-align:right}
 .offline{background:var(--crit);color:#fff;text-align:center;padding:4px;font-size:13px}
 .overlay{display:none}
+/* v1.6 ภาพถ่ายการเยี่ยมบ้าน */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f6faf8;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit}
+.ph:focus-visible,.ph:hover{border-color:var(--brand-3);outline:none}
+.ph .im{aspect-ratio:4/3;width:100%;display:flex;align-items:center;justify-content:center;background:#eef3f1;color:var(--ink-3);overflow:hidden}
+.ph .im img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .cap{padding:6px 8px;font-size:12.5px;line-height:1.35}
+.ph .cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .badge{position:absolute;top:6px;left:6px}
+.upq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.upi{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.upi img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eef3f1}
+.upi .b{padding:8px;display:flex;flex-direction:column;gap:6px}
+.upi.done{border-color:#bfe9c6}.upi.fail{border-color:#f6c1c1}
+.pickers{display:flex;gap:10px;flex-wrap:wrap}
+.pickers label{cursor:pointer}
+.lb-img{display:flex;justify-content:center;align-items:center;min-height:240px;background:#0f1a16;border-radius:10px;overflow:hidden}
+.lb-img img{max-width:100%;max-height:70vh;display:block}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl-i{position:relative;margin-bottom:14px}
+.tl-i:before{content:'';position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--brand-3);border:2px solid var(--surface)}
+.tl-i.sch:before{background:var(--warn)}
+.tl-i .gal{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){
   .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s}
@@ -419,6 +443,12 @@ const IP = {
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01', inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'
 };
 IP.moon = 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z';
+IP.camera = 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
+IP.image = 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21';
+IP.trash = 'M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2';
+IP.undo = 'M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13';
+IP.shield = 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4';
+IP.pen = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z';
 IP.sun = 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42';
 function ic(n, s) { s = s || 18; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (IP[n] || '') + '"/></svg>'; }
 
@@ -506,7 +536,7 @@ function openModal(o) {
 
 /* ---------------- API ---------------- */
 class ApiError extends Error { constructor(code, message, data) { super(message); this.code = code; this.data = data; } }
-const READ_RX = /^(GET_|AUTH_ME$|PING$|REFRESH_MASTER_DATA$|CHECK_|REVEAL_|TEST_RESTORE$|IMPORT_PREVIEW$|IMPORT_AUTOMAP$|IMPORT_FILE_PREVIEW$|PURGE_PREVIEW$|REPAIR_DATES_PREVIEW$|EXPORT_ELDERLY_FIX$|RUN_DATA_QUALITY$|VHV_IMPORT_CHECK$)/;
+const READ_RX = /^(GET_|AUTH_ME$|PING$|REFRESH_MASTER_DATA$|CHECK_|REVEAL_|TEST_RESTORE$|IMPORT_PREVIEW$|IMPORT_AUTOMAP$|IMPORT_FILE_PREVIEW$|PURGE_PREVIEW$|REPAIR_DATES_PREVIEW$|EXPORT_ELDERLY_FIX$|RUN_DATA_QUALITY$|VHV_IMPORT_CHECK$|PHOTO_MAINTENANCE_PREVIEW$)/;
 function transport(req, timeoutMs) {
   if (IN_GAS) {
     return new Promise((resolve, reject) => {
@@ -828,9 +858,9 @@ async function logout() {
 const ROUTES = {};
 const NAV = [
   ['ภาพรวม', [['dashboard', 'Dashboard', 'dash', 'dashboard.view']]],
-  ['ทะเบียน', [['elderly', 'ทะเบียนผู้สูงอายุ', 'users', 'elderly.view'], ['volunteers', 'อสม.', 'user', ['volunteer.view', 'assignment.manage']]]],
+  ['ทะเบียน', [['elderly', 'ทะเบียนผู้สูงอายุ', 'users', 'elderly.view'], ['pconsent', 'ความยินยอมถ่ายภาพ', 'shield', ['elderly.view', 'visit.view']], ['volunteers', 'อสม.', 'user', ['volunteer.view', 'assignment.manage']]]],
   ['ประเมิน', [['screening', 'คัดกรอง 9 ด้าน', 'clip', 'screening.view'], ['adl', 'ประเมิน ADL', 'adl', 'adl.view'], ['risk', 'บริหารความเสี่ยง', 'alert', 'risk.view']]],
-  ['ดูแลต่อเนื่อง', [['visits', 'เยี่ยมบ้าน', 'home', 'visit.view'], ['careplans', 'Care Plan', 'plan', 'careplan.view'], ['referrals', 'ส่งต่อ', 'send', 'referral.view'], ['followup', 'ติดตามกลุ่มพึ่งพิง', 'follow', 'elderly.view'], ['health', 'ข้อมูลสุขภาพ', 'heart', 'health.view']]],
+  ['ดูแลต่อเนื่อง', [['visits', 'เยี่ยมบ้าน', 'home', 'visit.view'], ['photos', 'ภาพถ่ายการเยี่ยมบ้าน', 'camera', 'visit.view'], ['careplans', 'Care Plan', 'plan', 'careplan.view'], ['referrals', 'ส่งต่อ', 'send', 'referral.view'], ['followup', 'ติดตามกลุ่มพึ่งพิง', 'follow', 'elderly.view'], ['health', 'ข้อมูลสุขภาพ', 'heart', 'health.view']]],
   ['แจ้งเตือน', [['alerts', 'Smart Alert', 'bell', 'alert.view']]],
   ['รายงาน', [['reports', 'ศูนย์รายงาน', 'report', 'report.view'], ['import', 'นำเข้าข้อมูล', 'upload', 'elderly.import'], ['dataops', 'จัดการข้อมูลผิดพลาด', 'alert', ['dataquality.manage', 'data.purge']]]],
   ['ผู้ดูแลระบบ', [['users', 'ผู้ใช้และสิทธิ์', 'key', 'user.manage'], ['vhvimport', 'นำเข้า อสม. จาก Excel', 'upload', 'user.import'], ['vhvaccounts', 'บัญชี อสม. / ส่งมอบรหัส', 'users', ['credential.issue', 'user.manage']],['system', 'จัดการระบบ', 'gear', ['system.manage', 'backup.manage', 'audit.view', 'dataquality.view', 'tools.approve']]]]
@@ -890,7 +920,7 @@ async function openNotifications() {
   const list = await refreshUnread(); const box = $('[data-list]', d); if (!box) return;
   if (!list) { box.innerHTML = '<div class="empty">โหลดไม่สำเร็จ</div>'; return; }
   box.innerHTML = list.length ? list.map((n, i) => '<div class="n ' + (n.Is_Read ? '' : 'unread') + '" data-i="' + i + '"><b>' + esc(n.Title) + '</b><div class="small">' + esc(n.Message) + '</div><small>' + thDateTime(n.Created_At) + '</small></div>').join('') : '<div class="empty">ไม่มีการแจ้งเตือน</div>';
-  box.onclick = async e => { const el = e.target.closest('[data-i]'); if (!el) return; const n = list[+el.dataset.i]; closeDropdowns(); try { if (!n.Is_Read) await api('MARK_NOTIFICATION_READ', { Notification_ID: n.Notification_ID }); } catch (x) { } refreshUnread(); if (n.Link_Type === 'ELDERLY' && n.Link_ID && can('elderly.view')) location.hash = '#/elderly/' + encodeURIComponent(n.Link_ID); else if (can('alert.view')) location.hash = '#/alerts'; };
+  box.onclick = async e => { const el = e.target.closest('[data-i]'); if (!el) return; const n = list[+el.dataset.i]; closeDropdowns(); try { if (!n.Is_Read) await api('MARK_NOTIFICATION_READ', { Notification_ID: n.Notification_ID }); } catch (x) { } refreshUnread(); if (n.Link_Type === 'PHOTO_CONSENT' && n.Link_ID) location.hash = '#/pconsent/' + encodeURIComponent(n.Link_ID); else if (n.Link_Type === 'ELDERLY' && n.Link_ID && can('elderly.view')) location.hash = '#/elderly/' + encodeURIComponent(n.Link_ID); else if (can('alert.view')) location.hash = '#/alerts'; };
   $('[data-all]', d).onclick = async () => { try { await api('MARK_NOTIFICATION_READ', { all: true }); closeDropdowns(); refreshUnread(); toast('ทำเครื่องหมายอ่านทั้งหมดแล้ว'); } catch (e) { showErr(e); } };
 }
 function route() {
@@ -1230,7 +1260,8 @@ async function renderElderlyDetail(host, id) {
   if (can('elderly.update')) more.push(['edit', 'แก้ไขข้อมูล'], ['move', 'ย้ายหมู่บ้าน'], ['cg', 'เปลี่ยนผู้ดูแลหลัก']);
   if (can('elderly.status')) more.push(['status', 'เปลี่ยนสถานะ (เสียชีวิต/ย้ายออก)']);
   if (can('assignment.manage') && active) more.push(['assign', 'มอบหมาย อสม.']);
-  if (can('consent.manage')) more.push(['consent', 'บันทึกความยินยอม (PDPA)']);
+  if (can('consent.manage')) more.push(['consent', 'บันทึกความยินยอม (PDPA) ข้อมูล/ส่งต่อ']);
+  more.push(['pconsent', 'ความยินยอมถ่ายภาพ']);
   if (active && can('health.create')) more.push(['health', 'บันทึกข้อมูลสุขภาพ']);
   if (active && can('careplan.manage')) more.push(['plan', 'สร้าง Care Plan']);
   if (active && can('referral.manage')) more.push(['ref', 'ส่งต่อ']);
@@ -1251,6 +1282,7 @@ async function renderElderlyDetail(host, id) {
     else if (a === 'assign') formModal({ title: 'มอบหมาย อสม. ผู้รับผิดชอบ', intro: s.Volunteer_Name ? '<div class="note-box mb">ปัจจุบัน: ' + esc(s.Volunteer_Name) + ' — การมอบหมายใหม่จะโอนความรับผิดชอบ</div>' : '', fields: [{ k: 'To_Volunteer_ID', l: 'อสม.', type: 'select', opts: volunteerOpts(false).slice(1), req: true }, { k: 'Reason', l: 'เหตุผล', type: 'textarea', span: 2, req: !!s.Volunteer_ID }],
       onSubmit: v => s.Volunteer_ID ? api('TRANSFER_ASSIGNMENT', { From_Volunteer_ID: s.Volunteer_ID, To_Volunteer_ID: v.To_Volunteer_ID, Elderly_IDs: [e.Elderly_ID], Reason: v.Reason }) : api('ASSIGN_ELDERLY', { Volunteer_ID: v.To_Volunteer_ID, Elderly_IDs: [e.Elderly_ID], Reason: v.Reason }), done: reload });
     else if (a === 'consent') openConsentForm(e.Elderly_ID, reload);
+    else if (a === 'pconsent') openPhotoConsent(e.Elderly_ID, reload);
     else if (a === 'health') openHealthForm(E, reload); else if (a === 'plan') openCarePlanForm(E, null, reload); else if (a === 'ref') openReferralForm(E, null, reload);
     else if (a === 'purge') openPurgeModal({ mode: 'IDS', ids: [e.Elderly_ID] }, r => { if (r && r.deleted) location.hash = '#/elderly'; });
   };
@@ -1265,11 +1297,16 @@ async function renderElderlyDetail(host, id) {
         kv('สิทธิการรักษา', esc(e.Health_Right)) + kv('โรคประจำตัว', esc(e.Chronic_Diseases)) + kv('อุปกรณ์ช่วยเหลือ', esc(e.Assistive_Devices)) + kv('ประสานเครือข่าย LTC', esc(e.LTC_Coordination)) + kv('วันที่ลงทะเบียน', thDate(e.Registered_Date)) + (e.Import_ID ? kv('นำเข้าจากชุด', esc(e.Import_ID)) : '') + '</dl></div></div>' +
         '<div><div class="card mb"><div class="card-h"><h3>ผู้ดูแล</h3></div>' + tableHtml([{ k: 'Full_Name', l: 'ชื่อ' }, { k: 'Relationship', l: 'ความสัมพันธ์' }, { k: 'Phone', l: 'โทร' }, { k: 'Status', l: 'สถานะ', f: r => r.Status === 'ACTIVE' ? chip('ผู้ดูแลหลัก', 'good') : chip('ประวัติ (สิ้นสุด ' + thDate(r.End_Date) + ')', 'mute') }], d.caregivers, { empty: 'ยังไม่มีข้อมูลผู้ดูแล' }) + '</div>' +
         '<div class="card mb"><div class="card-h"><h3>อสม. ผู้รับผิดชอบ</h3></div><div id="asgTbl">' + tableHtml([{ k: 'Volunteer_Name', l: 'อสม.' }, { k: 'Start_Date', l: 'เริ่ม', f: r => thDate(r.Start_Date) }, { k: 'End_Date', l: 'สิ้นสุด', f: r => r.End_Date ? thDate(r.End_Date) : '–' }, { k: 'Status', l: 'สถานะ', f: r => r.Status === 'ACTIVE' ? chip('ปัจจุบัน', 'good') : chip('สิ้นสุด', 'mute') }, { k: 'Reason', l: 'เหตุผล' }], d.assignments, { empty: 'ยังไม่มอบหมาย', actions: can('assignment.manage') ? [{ a: 'end', l: 'สิ้นสุด', show: r => r.Status === 'ACTIVE' }] : null }) + '</div></div>' +
-        '<div class="card"><div class="card-h"><h3>ความยินยอม (PDPA)</h3></div><div id="cnsTbl">' + tableHtml([{ k: 'Consent_Type', l: 'ประเภท', f: r => esc(L.consent[r.Consent_Type]) }, { k: 'Consent_Given', l: 'ผล', f: r => r.Withdrawn_At ? chip('ถอนแล้ว ' + thDate(r.Withdrawn_At), 'mute') : r.Consent_Given ? chip('ยินยอม', 'good', 'check') : chip('ไม่ยินยอม', 'crit') }, { k: 'Consent_Date', l: 'วันที่', f: r => thDate(r.Consent_Date) }, { k: 'Given_By', l: 'ผู้ให้' }, { k: 'Expiry_Date', l: 'หมดอายุ', f: r => r.Expiry_Date ? thDate(r.Expiry_Date) : '–' }], d.consents, { empty: 'ยังไม่มีบันทึกความยินยอม', actions: can('consent.manage') ? [{ a: 'wd', l: 'ถอนความยินยอม', show: r => r.Consent_Given && !r.Withdrawn_At }] : null }) + '</div></div></div></div>';
+        '<div class="card"><div class="card-h"><h3>ความยินยอม (PDPA)</h3></div><div class="card-b" id="pcsBox" style="padding-bottom:0"><span class="muted small">กำลังโหลดสถานะความยินยอมถ่ายภาพ…</span></div><div id="cnsTbl">' + tableHtml([{ k: 'Consent_Type', l: 'ประเภท', f: r => esc(L.consent[r.Consent_Type]) }, { k: 'Consent_Given', l: 'ผล', f: r => r.Withdrawn_At ? chip('ถอนแล้ว ' + thDate(r.Withdrawn_At), 'mute') : r.Consent_Given ? chip('ยินยอม', 'good', 'check') : chip('ไม่ยินยอม', 'crit') }, { k: 'Consent_Date', l: 'วันที่', f: r => thDate(r.Consent_Date) }, { k: 'Given_By', l: 'ผู้ให้' }, { k: 'Expiry_Date', l: 'หมดอายุ', f: r => r.Expiry_Date ? thDate(r.Expiry_Date) : '–' }], d.consents, { empty: 'ยังไม่มีบันทึกความยินยอม', actions: can('consent.manage') ? [{ a: 'wd', l: 'ถอนความยินยอม', show: r => r.Consent_Given && !r.Withdrawn_At }] : null }) + '</div></div></div></div>';
+      (async () => {
+        const box = $('#pcsBox', tb); if (!box) return;
+        try { const r = await api('GET_PHOTO_CONSENT_STATUS', { Elderly_ID: e.Elderly_ID }); if (!box.isConnected) return; box.innerHTML = pcBanner(r.status, false, false) + '<div class="btns mb"><button class="btn sm sec" data-pcd>' + ic('shield', 14) + ' จัดการความยินยอมถ่ายภาพ</button></div>'; $('[data-pcd]', box).onclick = () => openPhotoConsent(e.Elderly_ID, reload); }
+        catch (x) { box.innerHTML = ''; }
+      })();
       const cb = $('#cidBtn', tb);
       if (cb) cb.onclick = () => busy(cb, async () => { if (!(await dlg.confirm('แสดงเลขบัตรประชาชนเต็ม?', 'การเปิดดูจะถูกบันทึกใน Audit Log พร้อมชื่อผู้ใช้'))) return; try { const r = await api('REVEAL_CITIZEN_ID', { Elderly_ID: e.Elderly_ID }); $('#cidV').textContent = r.citizenId; cb.remove(); setTimeout(() => { const v = $('#cidV'); if (v) v.textContent = e.Citizen_ID_Masked; }, 30000); } catch (x) { showErr(x); } });
       bindTable($('#asgTbl', tb), d.assignments, { end: async r => { const reason = await dlg.prompt('สิ้นสุดการมอบหมาย', { label: 'เหตุผล', required: true }); if (reason === null) return; try { await api('END_ASSIGNMENT', { Assignment_ID: r.Assignment_ID, Reason: reason }); toast('สิ้นสุดการมอบหมายแล้ว'); reload(); } catch (x) { showErr(x); } } });
-      bindTable($('#cnsTbl', tb), d.consents, { wd: async r => { const note = await dlg.prompt('ถอนความยินยอม', { label: 'หมายเหตุ (เช่น ผู้แจ้ง/ช่องทาง)', required: true, danger: true }); if (note === null) return; try { await api('WITHDRAW_CONSENT', { Consent_ID: r.Consent_ID, Note: note, Withdrawn_At: today() }); toast('บันทึกการถอนความยินยอมแล้ว'); reload(); } catch (x) { showErr(x); } } });
+      bindTable($('#cnsTbl', tb), d.consents, { wd: async r => { const note = await dlg.prompt('ถอนความยินยอม', { label: 'หมายเหตุ (เช่น ผู้แจ้ง/ช่องทาง)', required: true, danger: true }); if (note === null) return; try { const w = await api('WITHDRAW_CONSENT', { Consent_ID: r.Consent_ID, Note: note, Withdrawn_At: today() }); toast('บันทึกการถอนความยินยอมแล้ว' + (w && w.photosTrashed ? ' — ซ่อนภาพการเยี่ยมบ้าน ' + w.photosTrashed + ' ภาพ (ย้ายไปถังขยะ)' : '')); reload(); } catch (x) { showErr(x); } } });
     },
     scr: tb => { tb.innerHTML = '<div class="card">' + tableHtml(SCR_COLS.filter(c => c.k !== 'Name'), d.screenings.slice().reverse(), { rowClick: true, empty: 'ยังไม่เคยคัดกรอง' }) + '</div>'; bindTable(tb, d.screenings.slice().reverse(), {}, r => openScreeningDetail(r.Screening_ID, reload)); },
     adl: tb => {
@@ -1277,7 +1314,7 @@ async function renderElderlyDetail(host, id) {
       bindTable(tb, rows, {}, r => openAdlDetail(r.ADL_ID, reload));
       if (rows.length > 1 && window.Chart) { chartDefaults(); const asc = rows.filter(r => r.Record_Status === 'ACTIVE').slice().sort((a, b) => a.Assess_Date.localeCompare(b.Assess_Date)); S.charts.push(new Chart($('#adlTrend'), { type: 'line', data: { labels: asc.map(r => thDate(r.Assess_Date)), datasets: [{ label: 'คะแนน ADL', data: asc.map(r => r.Total_Score), borderColor: CH.s1, backgroundColor: CH.s1, pointBorderColor: CH.gap, pointBorderWidth: 2 }] }, options: { scales: { x: axisX(false), y: axisY(false, { min: 0, max: 20 }) } } })); }
     },
-    visit: tb => { const rows = d.visits; tb.innerHTML = '<div class="card">' + tableHtml(VISIT_COLS.filter(c => c.k !== 'Name'), rows, { rowClick: true, empty: 'ยังไม่มีการเยี่ยมบ้าน' }) + '</div>'; bindTable(tb, rows, {}, r => openVisitForm(E, r, reload)); },
+    visit: tb => { const rows = d.visits; tb.innerHTML = (can('visit.view') ? '<div class="btns mb"><a class="btn sm sec" href="#/photos/' + encodeURIComponent(e.Elderly_ID) + '">' + ic('camera', 14) + ' ประวัติการเยี่ยมและภาพถ่าย (Timeline)</a></div>' : '') + '<div class="card">' + tableHtml(VISIT_COLS.filter(c => c.k !== 'Name'), rows, { rowClick: true, empty: 'ยังไม่มีการเยี่ยมบ้าน' }) + '</div>'; bindTable(tb, rows, {}, r => openVisitForm(E, r, reload)); },
     plan: tb => { const rows = d.carePlans; tb.innerHTML = '<div class="card">' + tableHtml(PLAN_COLS.filter(c => c.k !== 'Name'), rows.map(p => Object.assign({ Task_Total: p.tasks.length, Task_Done: p.tasks.filter(t => t.Status === 'DONE').length }, p)), { rowClick: true, empty: 'ยังไม่มี Care Plan' }) + '</div>'; bindTable(tb, rows, {}, r => openCarePlanDetail(r.CarePlan_ID, reload)); },
     ref: tb => { const rows = d.referrals; tb.innerHTML = '<div class="card">' + tableHtml(REF_COLS.filter(c => c.k !== 'Name'), rows, { rowClick: true, empty: 'ยังไม่มีการส่งต่อ' }) + '</div>'; bindTable(tb, rows, {}, r => openReferralForm(E, r, reload)); },
     health: tb => { const rows = d.health; tb.innerHTML = '<div class="card">' + tableHtml(HEALTH_COLS.filter(c => c.k !== 'Name'), rows, { empty: 'ยังไม่มีข้อมูลสุขภาพ' }) + '</div>'; },
@@ -1288,8 +1325,8 @@ async function renderElderlyDetail(host, id) {
   showTab(S.elderlyTabFor === id && S.elderlyTab ? S.elderlyTab : 'info'); S.elderlyTabFor = id;
 }
 function openConsentForm(eid, done) {
-  formModal({ title: 'บันทึกความยินยอม (PDPA)', intro: '<div class="note-box mb">บันทึกตามที่ผู้สูงอายุหรือผู้แทนโดยชอบธรรมแสดงเจตนา — ผู้ให้ความยินยอมสามารถถอนได้ทุกเมื่อ</div>',
-    fields: [{ k: 'Consent_Type', l: 'ประเภท', type: 'select', opts: mapOpts(L.consent, '— เลือก —'), req: true }, { k: 'Consent_Given', l: 'ผลการแสดงเจตนา', type: 'checkbox', cl: 'ยินยอม (ไม่เลือก = ไม่ยินยอม)' },
+  formModal({ title: 'บันทึกความยินยอม (PDPA)', intro: '<div class="note-box mb">บันทึกตามที่ผู้สูงอายุหรือผู้แทนโดยชอบธรรมแสดงเจตนา — ผู้ให้ความยินยอมสามารถถอนได้ทุกเมื่อ<div class="small">ความยินยอม<b>การถ่ายภาพ</b> ให้บันทึกที่เมนู "ความยินยอมถ่ายภาพ" (แยกวัตถุประสงค์ วิธี และหลักฐาน)</div></div>',
+    fields: [{ k: 'Consent_Type', l: 'ประเภท', type: 'select', opts: mapOpts(L.consent, '— เลือก —').filter(o => o.v !== 'PHOTO'), req: true }, { k: 'Consent_Given', l: 'ผลการแสดงเจตนา', type: 'checkbox', cl: 'ยินยอม (ไม่เลือก = ไม่ยินยอม)' },
       { k: 'Consent_Date', l: 'วันที่', type: 'date', def: today(), max: today(), req: true }, { k: 'Expiry_Date', l: 'วันหมดอายุ (ถ้ามี)', type: 'date' },
       { k: 'Given_By', l: 'ผู้ให้ความยินยอม', req: true, ph: 'ผู้สูงอายุ / ชื่อผู้แทน' }, { k: 'Relationship', l: 'ความสัมพันธ์ (กรณีผู้แทน)' }, { k: 'Note', l: 'หมายเหตุ', type: 'textarea', span: 2 }],
     values: { Consent_Given: true }, onSubmit: v => api('SAVE_CONSENT', Object.assign(v, { Elderly_ID: eid })), done: done });
@@ -1711,7 +1748,7 @@ const VISIT_COLS = [
   { k: 'Visit_Type', l: 'ประเภท', f: r => esc(L.visitType[r.Visit_Type] || r.Visit_Type) }, { k: 'Visitor_Name', l: 'ผู้เยี่ยม' },
   { k: 'Problems_Found', l: 'ปัญหาที่พบ / ผล', f: r => nz(r.Problems_Found) + (r.Visit_Result ? '<div class="muted small">' + esc(r.Visit_Result) + '</div>' : '') },
   { k: 'Next_Visit_Date', l: 'นัดครั้งถัดไป', f: r => r.Next_Visit_Date ? thDate(r.Next_Visit_Date) : '–' },
-  { k: 'Follow_Status', l: 'สถานะ', f: r => statusChip(L.visitStatus, r.Follow_Status, VISIT_KIND) + (r.Photo_Doc_IDs ? ' ' + chip('มีภาพ', 'info') : '') }
+  { k: 'Follow_Status', l: 'สถานะ', f: r => statusChip(L.visitStatus, r.Follow_Status, VISIT_KIND) + (r.Photo_Count ? ' ' + chip(r.Photo_Count + ' ภาพ', 'info', 'camera') : r.Photo_Doc_IDs ? ' ' + chip('มีภาพ', 'info') : '') }
 ];
 ROUTES.visits = { title: 'เยี่ยมบ้าน', render: renderVisits };
 function renderVisits(host) {
@@ -1760,25 +1797,33 @@ function openVisitForm(E, v, done) {
   ];
   const vals = v ? Object.assign({}, v) : { Elderly_ID: E ? E.Elderly_ID : '', Visit_Date: today(), Visitor_Name: S.user.Full_Name, Visit_Type: 'ROUTINE', Follow_Status: 'COMPLETED' };
   const photos = v && v.Photo_Doc_IDs ? String(v.Photo_Doc_IDs).split(',').filter(Boolean) : [];
-  const extra = !isNew ? '<div class="mt"><h3 style="font-size:15px" class="mb">ภาพประกอบการเยี่ยม</h3><div class="btns" data-photos>' + (photos.length ? photos.map(id => '<button type="button" class="btn sm sec" data-doc="' + esc(id) + '">' + ic('eye', 14) + ' ' + esc(id) + '</button>').join('') : '<span class="muted small">ยังไม่มีภาพ</span>') + '</div>' +
-    (can('visit.create') ? '<div class="mt"><label class="btn sm sec" style="cursor:pointer">' + ic('upload', 14) + ' แนบภาพ (JPG/PNG ≤ 5MB)<input type="file" accept="image/jpeg,image/png" data-file class="hidden"></label><div class="help">ต้องมีบันทึกความยินยอมการถ่ายภาพที่ยังมีผล ภาพเก็บใน Google Drive ส่วนตัวของหน่วยงาน (ไม่เปิดสาธารณะ)</div></div>' : '') + '</div>' : '';
+  // v1.6 ภาพถ่ายการเยี่ยม (HOME_VISIT_PHOTOS) — ภาพที่แนบก่อน v1.6 (DOCUMENTS) ยังเปิดดูได้ด้วยปุ่มรหัสเอกสารเดิม
+  const extra = !isNew ? '<div class="mt"><div class="card-h" style="padding:0 0 8px;border:0;background:none"><h3 style="font-size:15px">ภาพถ่ายการเยี่ยมบ้าน</h3><div class="sp"></div>' +
+    (can('visit.create') && v.Follow_Status !== 'CANCELLED' ? '<button type="button" class="btn sm" data-addph>' + ic('camera', 14) + ' ถ่าย / เลือกภาพ</button>' : '') + '</div><div data-vgal></div>' +
+    (photos.length ? '<div class="mt"><div class="muted small mb">ภาพที่แนบก่อนเวอร์ชัน 1.6</div><div class="btns">' + photos.map(id => '<button type="button" class="btn sm sec" data-doc="' + esc(id) + '">' + ic('eye', 14) + ' ' + esc(id) + '</button>').join('') + '</div></div>' : '') +
+    '<div class="help mt">ต้องมีบันทึกความยินยอมการถ่ายภาพที่ยังมีผล • ภาพเก็บใน Google Drive ส่วนตัวของหน่วยงาน ไม่มีลิงก์สาธารณะ • ระบบย่อภาพและลบข้อมูลตำแหน่ง (GPS/EXIF) ก่อนส่ง</div></div>'
+    : (can('visit.create') ? '<div class="note-box mt">' + ic('camera', 14) + ' หลังบันทึก ระบบจะถามว่าต้องการถ่าย/แนบภาพการเยี่ยมครั้งนี้หรือไม่</div>' : '');
   formModal({
     title: isNew ? 'บันทึกการเยี่ยมบ้าน / นัดหมาย' : 'การเยี่ยมบ้าน ' + v.Visit_ID, size: 'lg', fields: ro ? fields.map(f => Object.assign({}, f, { readonly: true })) : fields, values: vals, extra: extra,
     validate: x => { const er = {}; if ((x.Follow_Status === 'COMPLETED' || x.Follow_Status === 'NEED_FOLLOWUP') && !x.Visit_Result) er.Visit_Result = 'กรุณาบันทึกผลการเยี่ยม'; if ((x.Follow_Status === 'COMPLETED' || x.Follow_Status === 'NEED_FOLLOWUP') && x.Visit_Date > today()) er.Visit_Date = 'การเยี่ยมที่บันทึกผลแล้วต้องไม่เป็นวันในอนาคต'; if (x.Next_Visit_Date && x.Next_Visit_Date <= x.Visit_Date) er.Next_Visit_Date = 'วันนัดครั้งถัดไปต้องหลังวันที่เยี่ยม'; return er; },
-    onSubmit: x => { if (ro) throw new ApiError('FORBIDDEN', 'คุณไม่มีสิทธิ์แก้ไข'); return api('SAVE_HOME_VISIT', Object.assign(x, v ? { Visit_ID: v.Visit_ID } : {})); }, done: done,
+    onSubmit: x => { if (ro) throw new ApiError('FORBIDDEN', 'คุณไม่มีสิทธิ์แก้ไข'); return api('SAVE_HOME_VISIT', Object.assign(x, v ? { Visit_ID: v.Visit_ID } : {})); },
+    // v1.6 บันทึกการเยี่ยมใหม่ → เสนอให้ถ่าย/เลือกภาพต่อทันที
+    done: (r, x) => {
+      if (done) done(r, x);
+      if (isNew && can('visit.create') && r && r.Visit_ID && x && x.Follow_Status !== 'CANCELLED') {
+        dlg.confirm('แนบภาพการเยี่ยมบ้าน?', 'ถ่ายภาพหรือเลือกภาพสำหรับการเยี่ยมครั้งนี้ตอนนี้เลยหรือไม่ (ต้องมีความยินยอมการถ่ายภาพ)', { ok: 'แนบภาพ', icon: 'question' })
+          .then(y => { if (y) openPhotoUploader({ Visit_ID: r.Visit_ID, Elderly_ID: x.Elderly_ID, Name: E ? E.Name : '', Visit_Date: x.Visit_Date }, done); });
+      }
+    },
     onMount: el => {
       $$('[data-doc]', el).forEach(b => b.onclick = () => viewDocument(b.dataset.doc));
-      const fi = $('[data-file]', el);
-      if (fi) fi.onchange = async () => {
-        const file = fi.files[0]; fi.value = ''; if (!file) return;
-        if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) { toast('รองรับเฉพาะไฟล์ JPG หรือ PNG', 'err'); return; }
-        if (file.size > 15 * 1024 * 1024) { toast('ไฟล์ใหญ่เกินไป', 'err'); return; }
-        try {
-          const img = await shrinkImage(file); if (img.base64.length > 6800000) { toast('ไฟล์เกิน 5 MB หลังย่อขนาด', 'err'); return; }
-          const r = await api('UPLOAD_DOCUMENT', { Elderly_ID: v.Elderly_ID, Related_ID: v.Visit_ID, mimeType: img.mime, base64: img.base64 }, { timeout: 120000 });
-          toast('แนบภาพแล้ว'); const box = $('[data-photos]', el); if (box.querySelector('.muted')) box.innerHTML = ''; box.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm sec" data-doc="' + esc(r.Doc_ID) + '">' + ic('eye', 14) + ' ' + esc(r.Doc_ID) + '</button>'); $('[data-doc="' + r.Doc_ID + '"]', el).onclick = () => viewDocument(r.Doc_ID);
-        } catch (e) { if (e.code === 'CONSENT_REQUIRED') dlg.alert('ยังไม่มีความยินยอมการถ่ายภาพ', e.message, 'warning'); else showErr(e); }
-      };
+      const box = $('[data-vgal]', el);
+      if (box) {
+        const V = { Visit_ID: v.Visit_ID, Elderly_ID: v.Elderly_ID, Name: (E && E.Name) || v.Name || '', Visit_Date: v.Visit_Date };
+        const loadGal = () => photoGrid(box, { Visit_ID: v.Visit_ID }, { empty: 'ยังไม่มีภาพในการเยี่ยมครั้งนี้', onChange: () => { loadGal(); if (done) done(); } });
+        loadGal();
+        const add = $('[data-addph]', el); if (add) add.onclick = () => openPhotoUploader(V, () => { loadGal(); if (done) done(); });
+      }
     }
   });
 }
@@ -1794,6 +1839,557 @@ async function viewDocument(id) {
   const m = openModal({ title: 'ภาพประกอบ ' + id, body: skeleton(3) });
   try { const d = await api('GET_DOCUMENT', { Doc_ID: id }); if (!/^image\/(jpeg|png)$/.test(d.mimeType)) throw new Error('ชนิดไฟล์ไม่รองรับ'); m.body.innerHTML = '<img alt="ภาพประกอบการเยี่ยมบ้าน" style="max-width:100%;border-radius:8px" src="data:' + d.mimeType + ';base64,' + d.base64.replace(/[^A-Za-z0-9+/=]/g, '') + '"><div class="muted small mt">การเปิดดูภาพถูกบันทึกใน Audit Log</div>'; }
   catch (e) { m.body.innerHTML = errHtml(e); }
+}
+
+/* =====================================================================
+ * MODULE 6b (v1.6): ภาพถ่ายการเยี่ยมบ้าน
+ *  - ภาพอยู่ใน Google Drive ส่วนตัวของหน่วยงาน หน้าเว็บไม่เคยรู้ Drive File ID ได้ภาพเป็น base64 ผ่าน API ที่ตรวจสิทธิ์ทุกครั้ง
+ *  - ก่อนส่ง: ย่อด้านยาว 1600px + ภาพย่อ 320px และวาดใหม่บน canvas เป็น JPG → ข้อมูล EXIF/GPS ถูกตัดทิ้ง
+ *  - ส่งทีละภาพเป็นคิว มี Client_Upload_ID ต่อภาพ: เน็ตหลุดแล้วกดลองใหม่/กลับมาออนไลน์ → ไม่บันทึกซ้ำ
+ * ===================================================================== */
+const PHOTO_ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_SRC_MAX = 30 * 1024 * 1024;
+const TRASH_CAUSE = { USER: 'ผู้ใช้ลบ', CONSENT_WITHDRAWN: 'ถอนความยินยอม', CONSENT_REJECTED: 'ความยินยอมไม่ผ่านการตรวจสอบ' };
+function photoSetting(k, def) { const v = S.boot && S.boot.settings ? Number(S.boot.settings[k]) : NaN; return isFinite(v) && v > 0 ? v : def; }
+function photoSrc(mime, b64) { return 'data:' + (PHOTO_ACCEPT.indexOf(mime) >= 0 ? mime : 'image/jpeg') + ';base64,' + String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, ''); }
+function isoLocal(ms) { const d = new Date(ms + 7 * 3600e3); return isFinite(d) ? d.toISOString().slice(0, 19) + '+07:00' : ''; }
+/** อ่านไฟล์ → ย่อ/ตัด EXIF → { base64 (JPG), thumbBase64, width, height, size } */
+function prepPhoto(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์ภาพไม่ได้ (ไฟล์เสียหายหรือไม่ใช่ภาพ)')); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const draw = (max, q) => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        return { b64: c.toDataURL('image/jpeg', q).split(',')[1], w: c.width, h: c.height };
+      };
+      try { const full = draw(1600, 0.85), th = draw(320, 0.7); res({ mime: 'image/jpeg', base64: full.b64, thumbBase64: th.b64, width: full.w, height: full.h, size: Math.floor(full.b64.length * 3 / 4) }); }
+      catch (e) { rej(e); }
+    };
+    img.src = url;
+  });
+}
+function photoTile(p, i) {
+  return '<button type="button" class="ph" data-ph="' + i + '" aria-label="ภาพ ' + esc(p.Photo_ID) + ' ' + esc(p.Name || '') + '"><div class="im">' + (p.thumb ? '<img alt="" loading="lazy" src="' + photoSrc('image/jpeg', p.thumb) + '">' : ic('image', 34)) + '</div>' +
+    (p.Status === 'TRASHED' ? '<span class="badge">' + chip(TRASH_CAUSE[p.Trash_Cause] || 'ถังขยะ', 'crit', 'trash') + '</span>' : '') +
+    '<div class="cap"><b>' + esc(p.Name || p.Elderly_ID) + '</b><span class="muted">' + thDate(p.Visit_Date) + ' • หมู่ ' + nz(p.Village_No) + '</span>' + (p.Caption ? '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.Caption) + '</div>' : '') +
+    (p.Status === 'TRASHED' ? '<div class="muted">ลบถาวร ' + thDate(p.Purge_After) + '</div>' : '') + '</div></button>';
+}
+/** Gallery: โหลดภาพย่อทีละหน้า (24 ภาพ) → คลิกเพื่อดูภาพใหญ่ */
+function photoGrid(host, params, opt) {
+  opt = opt || {}; let page = 1;
+  const load = async p => {
+    page = p || page; const seq = S.pageSeq; host.innerHTML = skeleton(3);
+    try {
+      const r = await api('GET_HOME_VISIT_PHOTOS', Object.assign({ withThumbs: true, page: page, pageSize: opt.pageSize || 24 }, typeof params === 'function' ? params() : params));
+      if (seq !== S.pageSeq || !host.isConnected) return;
+      if (!r.items.length) { host.innerHTML = '<div class="empty">' + ic('image', 36) + '<div>' + esc(opt.empty || 'ไม่พบภาพ') + '</div></div>'; return; }
+      host.innerHTML = '<div class="gal">' + r.items.map(photoTile).join('') + '</div>' + (r.totalPages > 1 ? pagerHtml(r) : '<div class="muted small mt">ทั้งหมด ' + r.total + ' ภาพ</div>');
+      host.onclick = e => { const b = e.target.closest('[data-ph]'); if (b) openPhotoViewer(r.items, +b.dataset.ph, { onChange: () => { load(); if (opt.onChange) opt.onChange(); } }); };
+      $$('[data-pg]', host).forEach(b => b.onclick = () => load(+b.dataset.pg));
+    } catch (e) { if (seq !== S.pageSeq) return; host.innerHTML = errHtml(e); const rb = $('[data-retry]', host); if (rb) rb.onclick = () => load(); }
+  };
+  load(1);
+  return { reload: () => load() };
+}
+/** ดูภาพขนาดใหญ่ + ก่อนหน้า/ถัดไป + แก้คำอธิบาย / ลบ / กู้คืน ตามสิทธิ์ที่เซิร์ฟเวอร์ส่งมา (เซิร์ฟเวอร์ตรวจซ้ำทุกคำสั่ง) */
+function openPhotoViewer(items, idx, opt) {
+  opt = opt || {}; let i = idx; let changed = false;
+  const m = openModal({ title: 'ภาพถ่ายการเยี่ยมบ้าน', size: 'lg', body: '', noFocus: true, onClose: () => { if (changed && opt.onChange) opt.onChange(); } });
+  const show = async () => {
+    const p = items[i]; const my = ++show.seq;
+    m.body.innerHTML = '<div class="lb-img">' + (p.thumb ? '<img alt="" src="' + photoSrc('image/jpeg', p.thumb) + '" style="filter:blur(2px)">' : '<div class="muted">กำลังโหลดภาพ…</div>') + '</div><div data-meta class="mt"></div>';
+    const meta = () => '<div class="btns" style="justify-content:space-between"><div><b>' + esc(p.Name) + '</b> <span class="muted small">' + esc(p.Elderly_ID) + ' • หมู่ ' + nz(p.Village_No) + '</span><div class="muted small">เยี่ยม ' + thDate(p.Visit_Date) + ' (' + esc(p.Visit_ID) + ') • อัปโหลดโดย ' + esc(p.Uploaded_By || '–') + ' ' + thDateTime(p.Created_At) + (p.Taken_At ? ' • ถ่ายเมื่อ ' + thDateTime(p.Taken_At) : '') + '</div></div>' +
+      '<div class="btns">' + (items.length > 1 ? '<button class="btn sm sec" data-nav="-1" aria-label="ภาพก่อนหน้า">‹</button><span class="muted small">' + (i + 1) + '/' + items.length + '</span><button class="btn sm sec" data-nav="1" aria-label="ภาพถัดไป">›</button>' : '') + '</div></div>' +
+      '<div class="mt">' + (p.Caption ? esc(p.Caption) : '<span class="muted">ไม่มีคำอธิบายภาพ</span>') + '</div>' +
+      (p.consentUse ? '<div class="btns mt" data-use>' + chip('ใช้เพื่อการดูแลได้', 'info', 'shield') + (p.consentUse.internal ? chip('ใช้ในรายงานภายในได้', 'good', 'check') : chip('ห้ามใช้ในรายงานภายใน', 'warn', 'x')) + (p.consentUse.publicity ? chip('ยินยอมให้เผยแพร่', 'good', 'check') : chip('ห้ามเผยแพร่', 'crit', 'x')) + '</div>' : '') +
+      (p.Status === 'TRASHED' ? '<div class="warn-box mt">อยู่ในถังขยะ (' + esc(TRASH_CAUSE[p.Trash_Cause] || '') + ') เหตุผล: ' + esc(p.Trash_Reason || '–') + ' • โดย ' + esc(p.Trashed_By || '–') + ' • ลบถาวรตั้งแต่ ' + thDate(p.Purge_After) + '</div>' : '') +
+      '<div class="btns mt">' + (p.canEdit ? '<button class="btn sm sec" data-cap>' + ic('edit', 14) + ' แก้คำอธิบาย</button><button class="btn sm danger" data-del>' + ic('trash', 14) + ' ลบภาพ</button>' : '') +
+      (p.canRestore ? '<button class="btn sm" data-res>' + ic('undo', 14) + ' กู้คืน</button>' : '') + '<span class="muted small">การเปิดดูภาพถูกบันทึกใน Log</span></div>';
+    const bind = () => {
+      $('[data-meta]', m.body).innerHTML = meta();
+      $$('[data-nav]', m.body).forEach(b => b.onclick = () => { i = (i + Number(b.dataset.nav) + items.length) % items.length; show(); });
+      const cap = $('[data-cap]', m.body); if (cap) cap.onclick = async () => {
+        const t = await dlg.prompt('แก้ไขคำอธิบายภาพ', { label: 'คำอธิบาย (ไม่เกิน 500 ตัวอักษร)', textarea: true, validate: x => String(x || '').length > 500 ? 'ยาวเกิน 500 ตัวอักษร' : null }); if (t === null) return;
+        try { await api('UPDATE_PHOTO_CAPTION', { Photo_ID: p.Photo_ID, Caption: t }); p.Caption = t; changed = true; toast('บันทึกคำอธิบายแล้ว'); bind(); } catch (e) { showErr(e); }
+      };
+      const del = $('[data-del]', m.body); if (del) del.onclick = async () => {
+        const reason = await dlg.prompt('ลบภาพนี้?', { text: 'ภาพจะถูกย้ายไปถังขยะ ผู้ดูแลระบบกู้คืนได้ภายใน ' + photoSetting('PHOTO_TRASH_DAYS', 30) + ' วัน จากนั้นจะถูกลบถาวร', label: 'เหตุผลการลบ', required: true, danger: true, ok: 'ลบภาพ', validate: x => String(x || '').trim().length < 3 ? 'กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร' : null });
+        if (reason === null) return;
+        try { await api('TRASH_HOME_VISIT_PHOTO', { Photo_ID: p.Photo_ID, Reason: reason }); changed = true; toast('ลบภาพแล้ว (อยู่ในถังขยะ)'); m.close(); } catch (e) { showErr(e); }
+      };
+      const res = $('[data-res]', m.body); if (res) res.onclick = () => busy(res, async () => {
+        try { await api('RESTORE_HOME_VISIT_PHOTO', { Photo_ID: p.Photo_ID }); changed = true; toast('กู้คืนภาพแล้ว'); m.close(); } catch (e) { if (e.code === 'CONSENT_REQUIRED') consentRequiredDlg(e, p.Elderly_ID, null, 'กู้คืนไม่ได้'); else showErr(e); }
+      });
+    };
+    bind();
+    try {
+      const d = await api('GET_HOME_VISIT_PHOTO', { Photo_ID: p.Photo_ID }, { timeout: 90000 });
+      if (my !== show.seq || !m.el.isConnected) return;
+      $('.lb-img', m.body).innerHTML = '<img alt="' + esc('ภาพการเยี่ยมบ้าน ' + (p.Caption || p.Name || '')) + '" src="' + photoSrc(d.mimeType, d.base64) + '">';
+    } catch (e) { if (my === show.seq) $('.lb-img', m.body).innerHTML = '<div style="color:#fff;padding:20px;text-align:center">' + esc(e.message) + '</div>'; }
+  };
+  show.seq = 0; show();
+  document.addEventListener('keydown', function nav(e) { if (!m.el.isConnected) { document.removeEventListener('keydown', nav); return; } if (items.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !document.querySelector('.swal2-container')) { i = (i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length; show(); } });
+  return m;
+}
+/**
+ * อัปโหลดหลายภาพ: ถ่ายจากกล้อง / เลือกจากเครื่อง → Preview + คำอธิบาย → ส่งทีละภาพ
+ * V: { Visit_ID, Elderly_ID, Name, Visit_Date }
+ */
+function openPhotoUploader(V, done) {
+  const maxMb = photoSetting('PHOTO_MAX_MB', 5), maxN = photoSetting('PHOTO_MAX_PER_VISIT', 20);
+  const q = []; let running = false; let okCount = 0;
+  const m = openModal({ title: 'เพิ่มภาพการเยี่ยมบ้าน', size: 'lg', sticky: true, noFocus: true,
+    body: '<div class="note-box mb"><b>' + esc(V.Name || V.Elderly_ID) + '</b> • เยี่ยม ' + thDate(V.Visit_Date) + ' (' + esc(V.Visit_ID) + ')<div class="small">JPG / PNG / WEBP • ระบบย่อภาพให้ไม่เกิน ' + maxMb + ' MB และตัดข้อมูลตำแหน่ง GPS ออก • สูงสุด ' + maxN + ' ภาพต่อการเยี่ยม • ต้องได้รับความยินยอมการถ่ายภาพ</div></div>' +
+      '<div class="pickers mb"><label class="btn">' + ic('camera', 16) + ' ถ่ายภาพ<input type="file" accept="image/*" capture="environment" data-cam class="hidden"></label>' +
+      '<label class="btn sec">' + ic('image', 16) + ' เลือกภาพจากเครื่อง<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-lib class="hidden"></label></div>' +
+      '<div data-pcs class="mb"></div><div data-net class="hidden warn-box mb"></div><div class="upq" data-q></div><div class="empty" data-empty>' + ic('camera', 32) + '<div>ยังไม่ได้เลือกภาพ</div></div>',
+    footer: '<span class="muted small" data-sum style="margin-right:auto"></span><button class="btn sec" data-fin>ปิด</button><button class="btn" data-go>' + ic('upload', 16) + ' อัปโหลด</button>',
+    onClose: () => { window.removeEventListener('online', onOnline); if (okCount && done) done(); } });
+  const qEl = $('[data-q]', m.el), net = $('[data-net]', m.el);
+  const draw = () => {
+    $('[data-empty]', m.el).classList.toggle('hidden', q.length > 0);
+    qEl.innerHTML = q.map((it, k) => '<div class="upi ' + (it.st === 'done' ? 'done' : it.st === 'fail' || it.st === 'bad' ? 'fail' : '') + '"><img alt="ตัวอย่างภาพ ' + (k + 1) + '" src="' + (it.prev || '') + '"><div class="b">' +
+      '<input class="inp" data-cap="' + k + '" maxlength="500" placeholder="คำอธิบายภาพ (ไม่บังคับ)" value="' + esc(it.caption) + '"' + (it.st === 'done' || it.st === 'up' ? ' disabled' : '') + '>' +
+      '<div class="btns" style="justify-content:space-between"><span class="small">' + ({ prep: chip('กำลังเตรียม', 'mute'), ready: chip('พร้อมส่ง', 'info'), up: chip('กำลังส่ง…', 'warn'), done: chip('บันทึกแล้ว', 'good', 'check'), fail: chip('ยังไม่สำเร็จ', 'crit', 'alert'), bad: chip('ใช้ไม่ได้', 'crit', 'x') }[it.st] || '') + '</span>' +
+      (it.st !== 'done' && it.st !== 'up' ? '<button class="btn sm ghost" data-rm="' + k + '" aria-label="นำภาพออก">' + ic('x', 14) + '</button>' : '') + '</div>' + (it.msg ? '<div class="small" style="color:var(--crit-ink)">' + esc(it.msg) + '</div>' : '') +
+      '<div class="muted small">' + (it.info || '') + '</div></div></div>').join('');
+    const pending = q.filter(it => it.st === 'ready' || it.st === 'fail').length;
+    $('[data-sum]', m.el).textContent = q.length ? 'บันทึกแล้ว ' + q.filter(it => it.st === 'done').length + '/' + q.filter(it => it.st !== 'bad').length + ' ภาพ' : '';
+    const go = $('[data-go]', m.el); go.disabled = running || !pending; go.innerHTML = ic('upload', 16) + ' ' + (q.some(it => it.st === 'fail') ? 'ลองส่งใหม่' : 'อัปโหลด') + (pending ? ' (' + pending + ')' : '');
+  };
+  qEl.addEventListener('input', e => { const c = e.target.closest('[data-cap]'); if (c) q[+c.dataset.cap].caption = c.value; });
+  qEl.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b && !running) { q.splice(+b.dataset.rm, 1); draw(); } });
+  const addFiles = async files => {
+    for (const f of Array.from(files || [])) {
+      if (q.filter(it => it.st !== 'bad').length >= maxN) { toast('เลือกได้สูงสุด ' + maxN + ' ภาพต่อครั้ง', 'warn'); break; }
+      const it = { file: f, st: 'prep', caption: '', cuid: 'up' + uid().replace(/[^A-Za-z0-9]/g, '').slice(0, 30), takenAt: f.lastModified ? isoLocal(f.lastModified) : '' };
+      q.push(it); draw();
+      if (PHOTO_ACCEPT.indexOf(f.type) < 0) { it.st = 'bad'; it.msg = 'รองรับเฉพาะ JPG, PNG, WEBP (ไฟล์นี้: ' + (f.type || 'ไม่ทราบชนิด') + ')'; draw(); continue; }
+      if (f.size > PHOTO_SRC_MAX) { it.st = 'bad'; it.msg = 'ไฟล์ต้นฉบับใหญ่เกิน 30 MB'; draw(); continue; }
+      try {
+        const p = await prepPhoto(f);
+        if (p.size > maxMb * 1048576) { it.st = 'bad'; it.msg = 'ภาพยังเกิน ' + maxMb + ' MB หลังย่อขนาด'; draw(); continue; }
+        Object.assign(it, { st: 'ready', p: p, prev: 'data:image/jpeg;base64,' + p.thumbBase64, info: p.width + '×' + p.height + ' px • ' + (p.size / 1048576).toFixed(2) + ' MB' });
+      } catch (e) { it.st = 'bad'; it.msg = e.message; }
+      draw();
+    }
+  };
+  const cam = $('[data-cam]', m.el), lib = $('[data-lib]', m.el);
+  cam.onchange = () => { addFiles(cam.files); cam.value = ''; };
+  lib.onchange = () => { addFiles(lib.files); lib.value = ''; };
+  const RETRY = { NETWORK: 1, TIMEOUT: 1, LOCK_TIMEOUT: 1, SERVER_ERROR: 1, BAD_RESPONSE: 1 };
+  const run = async () => {
+    if (running) return; running = true; net.classList.add('hidden'); draw();
+    for (const it of q) {
+      if (!m.el.isConnected) break;
+      if (it.st !== 'ready' && it.st !== 'fail') continue;
+      if (!navigator.onLine) { it.st = 'fail'; it.msg = 'ไม่มีอินเทอร์เน็ต'; continue; }
+      it.st = 'up'; it.msg = ''; draw();
+      try {
+        const r = await api('UPLOAD_HOME_VISIT_PHOTO', { Visit_ID: V.Visit_ID, Elderly_ID: V.Elderly_ID, mimeType: it.p.mime, base64: it.p.base64, thumbBase64: it.p.thumbBase64, Caption: it.caption.trim(), Taken_At: it.takenAt, Client_Upload_ID: it.cuid }, { timeout: 120000 });
+        it.st = 'done'; it.photoId = r.Photo_ID; okCount++; it.p.base64 = '';   // คืนหน่วยความจำ
+      } catch (e) {
+        if (e.code === 'CONSENT_REQUIRED') { it.st = 'fail'; it.msg = e.message; running = false; draw(); showPcs(); consentRequiredDlg(e, V.Elderly_ID, showPcs); return; }
+        if (e.code === 'SESSION_EXPIRED' || e.code === 'AUTH_REQUIRED') { it.st = 'fail'; running = false; draw(); return; }
+        it.st = RETRY[e.code] ? 'fail' : 'bad'; it.msg = (e.data && e.data.fields ? Object.values(e.data.fields).join(' • ') : e.message) + (RETRY[e.code] ? ' — กด "ลองส่งใหม่" (ระบบไม่บันทึกซ้ำ)' : '');
+      }
+      draw();
+    }
+    running = false; draw();
+    const failed = q.filter(it => it.st === 'fail').length;
+    if (failed) { net.classList.remove('hidden'); net.innerHTML = ic('alert', 14) + ' ส่งไม่สำเร็จ ' + failed + ' ภาพ ' + (navigator.onLine ? '' : '(ไม่มีอินเทอร์เน็ต — ระบบจะลองส่งใหม่เมื่อกลับมาออนไลน์) ') + 'ภาพยังอยู่ในหน้านี้ อย่าปิดหน้าต่างจนกว่าจะส่งครบ'; }
+    else if (q.length && q.every(it => it.st === 'done' || it.st === 'bad')) toast('บันทึกภาพสำเร็จ ' + q.filter(it => it.st === 'done').length + ' ภาพ');
+  };
+  const onOnline = () => { if (m.el.isConnected && q.some(it => it.st === 'fail')) { toast('กลับมาออนไลน์ — กำลังส่งภาพที่ค้างอยู่'); run(); } };
+  window.addEventListener('online', onOnline);
+  $('[data-go]', m.el).onclick = run;
+  const finish = async () => {
+    if (running) { toast('กำลังส่งภาพ กรุณารอสักครู่', 'warn'); return; }
+    if (q.some(it => it.st === 'ready' || it.st === 'fail') && !(await dlg.confirm('ยังมีภาพที่ยังไม่ได้ส่ง', 'ปิดหน้าต่างนี้แล้วภาพที่ยังไม่ได้ส่งจะหายไป ต้องการปิดหรือไม่', { danger: true, ok: 'ปิด' }))) return;
+    m.close();
+  };
+  $('[data-fin]', m.el).onclick = finish; $('[data-close]', m.el).onclick = finish;
+  // v1.7 แสดงสถานะความยินยอมถ่ายภาพตั้งแต่เปิดหน้าต่าง (เซิร์ฟเวอร์ตรวจซ้ำทุกภาพ)
+  const showPcs = async () => {
+    const box = $('[data-pcs]', m.el); if (!box || !V.Elderly_ID) return;
+    try {
+      const d = await api('GET_PHOTO_CONSENT_STATUS', { Elderly_ID: V.Elderly_ID }); if (!m.el.isConnected) return;
+      box.innerHTML = pcBanner(d.status, d.can.record, true);
+      const b = $('[data-pcrec]', box); if (b) b.onclick = () => openPhotoConsent(V.Elderly_ID, showPcs);
+    } catch (e) { box.innerHTML = ''; }
+  };
+  showPcs();
+  draw();
+  return m;
+}
+
+/* =====================================================================
+ * MODULE v1.7: ความยินยอมการถ่ายภาพ (PHOTO_CONSENTS)
+ *  - หน้าเว็บช่วยกรอก/แสดงผลเท่านั้น: ผู้บันทึก บทบาท ขอบเขต และกฎทางกฎหมายตรวจที่เซิร์ฟเวอร์ทุกครั้ง
+ *  - แก้ไข = บันทึกฉบับใหม่ (ฉบับเดิมเก็บเป็นประวัติ) · ไม่มี Drive File ID/URL ในหน้าเว็บ
+ * ===================================================================== */
+const PC = {
+  state: { NONE: ['ยังไม่บันทึก', 'mute', 'info'], ACTIVE: ['ได้รับความยินยอมแล้ว', 'good', 'check'], NEEDS_REVIEW: ['ต้องทบทวน', 'warn', 'alert'], PENDING_REVIEW: ['รอตรวจสอบ', 'info', 'shield'],
+    WITHDRAWN: ['ถอนความยินยอมแล้ว', 'crit', 'x'], REJECTED: ['ไม่ผ่านการตรวจสอบ', 'crit', 'x'], EXPIRED: ['หมดอายุ', 'warn', 'cal'], DECLINED: ['ไม่ยินยอมให้ถ่าย/เก็บภาพ', 'crit', 'x'] },
+  row: { ACTIVE: ['มีผล', 'good'], PENDING_REVIEW: ['รอตรวจสอบ', 'info'], REJECTED: ['ไม่อนุมัติ', 'crit'], WITHDRAWN: ['ถอนแล้ว', 'crit'], SUPERSEDED: ['ถูกแทนที่ด้วยฉบับใหม่', 'mute'] },
+  giver: { SELF: 'ผู้สูงอายุเอง (เจ้าของข้อมูล)', LEGAL_GUARDIAN: 'ผู้อนุบาลตามคำสั่งศาล', CURATOR: 'ผู้พิทักษ์ตามคำสั่งศาล', OTHER: 'ญาติ / ผู้ดูแล ที่ไม่มีคำสั่งศาล' },
+  capacity: { CAPABLE: 'ตัดสินใจได้ด้วยตนเอง', UNCERTAIN: 'ไม่แน่ใจ / สื่อสารได้บางส่วน (ให้เจ้าหน้าที่ประเมิน)', COURT_INCOMPETENT: 'ศาลสั่งเป็นคนไร้ความสามารถ (มีผู้อนุบาล)', COURT_QUASI_INCOMPETENT: 'ศาลสั่งเป็นคนเสมือนไร้ความสามารถ (มีผู้พิทักษ์)', INCAPABLE_NO_ORDER: 'ตัดสินใจเองไม่ได้ และยังไม่มีคำสั่งศาล' },
+  method: { PAPER_SIGNATURE: 'ลงลายมือชื่อบนเอกสาร (แนบภาพ/PDF)', E_SIGNATURE: 'ลงลายมือชื่อบนหน้าจอ', VERBAL: 'ด้วยวาจา (มีพยาน)' },
+  purposes: [['Care_Photo_Consent', '1. ถ่ายภาพเพื่อการดูแล', 'ภาพสภาพผู้สูงอายุ/บ้าน/แผล เพื่อวางแผนและติดตามการดูแล'], ['System_Storage_Consent', '2. จัดเก็บภาพในระบบ', 'เก็บใน Google Drive ส่วนตัวของหน่วยงาน เห็นเฉพาะผู้มีสิทธิ์'], ['Internal_Report_Consent', '3. ใช้ในรายงานภายใน', 'รายงานผลงานภายในหน่วยงาน/หน่วยบริการที่เกี่ยวข้อง']],
+  scope: { ALL: 'ถอนทั้งหมด — หยุดถ่ายและจัดเก็บภาพ (ภาพเดิมจะถูกซ่อนไปถังขยะ)', INTERNAL_REPORT: 'ถอนเฉพาะ "ใช้ในรายงานภายใน"', PUBLICITY: 'ถอนเฉพาะ "เผยแพร่ประชาสัมพันธ์"' }
+};
+function pcChip(state, prefix) { const s = PC.state[state] || PC.state.NONE; return chip((prefix || '') + s[0], s[1], s[2]); }
+function pcPurposeChips(p) {
+  p = p || {};
+  return [['care', 'ดูแล'], ['storage', 'จัดเก็บ'], ['internal', 'รายงานภายใน'], ['publicity', 'เผยแพร่']].map(k => chip(k[1], p[k[0]] ? 'good' : 'mute', p[k[0]] ? 'check' : 'x')).join(' ');
+}
+/** กล่องสถานะ: ใช้ในหน้าต่างอัปโหลด / ทะเบียน / รายละเอียด */
+function pcBanner(st, canRecord, compact) {
+  const cur = st.current || st.pending || st.last;
+  const kind = st.canUpload ? (st.state === 'ACTIVE' ? 'note-box' : 'warn-box') : 'crit-box';
+  return '<div class="' + kind + '" data-pcstate="' + esc(st.state) + '"><div class="btns" style="justify-content:space-between"><div>' + pcChip(st.state, 'ความยินยอมถ่ายภาพ: ') + ' ' + pcPurposeChips(st.purposes) + '</div>' +
+    (canRecord && !st.canUpload ? '<button type="button" class="btn sm" data-pcrec>' + ic('shield', 14) + ' บันทึกความยินยอม</button>' : '') + '</div>' +
+    (st.message ? '<div class="small mt">' + esc(st.message) + '</div>' : '') +
+    (st.reviewReasons && st.reviewReasons.length ? '<div class="small mt">' + st.reviewReasons.map(r => '• ' + esc(r)).join('<br>') + '</div>' : '') +
+    (st.pending && st.state !== 'PENDING_REVIEW' ? '<div class="small mt">มีฉบับใหม่รอเจ้าหน้าที่ตรวจสอบ (บันทึก ' + thDateTime(st.pending.Created_At) + ' โดย ' + esc(st.pending.Recorded_By_Name) + ')</div>' : '') +
+    (st.unreviewed ? '<div class="small mt">บันทึกโดย อสม. — มีผลแล้ว เจ้าหน้าที่ยังไม่ได้ตรวจสอบย้อนหลัง</div>' : '') +
+    (!compact && cur ? '<div class="muted small mt">บันทึกเมื่อ ' + thDateTime(cur.Created_At) + ' โดย ' + esc(cur.Recorded_By_Name || '–') + ' • ให้ความยินยอม ' + thDate(cur.Consent_Date) + '</div>' : '') +
+    (!compact && st.legacy ? '<div class="muted small mt">ความยินยอมแบบเดิม ' + esc(st.legacy.Consent_ID) + ' วันที่ ' + thDate(st.legacy.Consent_Date) + ' ผู้ให้: ' + esc(st.legacy.Given_By || '–') + '</div>' : '') + '</div>';
+}
+/** เมื่อเซิร์ฟเวอร์ตอบ CONSENT_REQUIRED: อธิบาย + ปุ่ม "บันทึกความยินยอม" (ถ้ามีสิทธิ์) */
+function consentRequiredDlg(e, eid, after, title) {
+  const m = openModal({ title: title || 'ยังแนบภาพไม่ได้', size: 'sm', body: '<p>' + esc(e.message) + '</p><p class="muted small">ระบบไม่อนุญาตให้ข้ามการตรวจสอบความยินยอม — เมื่อบันทึกความยินยอมที่ครอบคลุม "ถ่ายภาพเพื่อการดูแล" และ "จัดเก็บในระบบ" แล้ว กด "ลองส่งใหม่" ได้ทันที</p>',
+    footer: '<button class="btn sec" data-n>ปิด</button>' + (eid ? '<button class="btn" data-y>' + ic('shield', 15) + ' ' + (can('consent.manage') ? 'บันทึกความยินยอม' : 'ดูสถานะความยินยอม') + '</button>' : '') });
+  $('[data-n]', m.el).onclick = () => m.close();
+  const y = $('[data-y]', m.el); if (y) y.onclick = () => { m.close(); openPhotoConsent(eid, after); };
+}
+function fileB64(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('อ่านไฟล์ไม่ได้')); r.readAsDataURL(file); }); }
+/** หลักฐาน: ภาพ → ย่อ/ตัด EXIF เป็น JPG · PDF → ส่งตามเดิม (เซิร์ฟเวอร์ตรวจเนื้อไฟล์ซ้ำ) */
+async function prepEvidence(file) {
+  const maxMb = photoSetting('PHOTO_MAX_MB', 5);
+  if (file.type === 'application/pdf') { if (file.size > maxMb * 1048576) throw new Error('ไฟล์ PDF ใหญ่เกิน ' + maxMb + ' MB'); return { mimeType: 'application/pdf', base64: await fileB64(file), info: 'PDF ' + (file.size / 1048576).toFixed(2) + ' MB' }; }
+  if (PHOTO_ACCEPT.indexOf(file.type) < 0) throw new Error('หลักฐานรองรับเฉพาะ JPG, PNG, WEBP หรือ PDF');
+  if (file.size > PHOTO_SRC_MAX) throw new Error('ไฟล์ต้นฉบับใหญ่เกิน 30 MB');
+  const p = await prepPhoto(file); if (p.size > maxMb * 1048576) throw new Error('ภาพยังเกิน ' + maxMb + ' MB หลังย่อขนาด');
+  return { mimeType: 'image/jpeg', base64: p.base64, prev: 'data:image/jpeg;base64,' + p.thumbBase64, info: p.width + '×' + p.height + ' px' };
+}
+/** แผ่นลงลายมือชื่อ (นิ้ว/เมาส์/ปากกา) → PNG */
+function sigPad(canvas) {
+  const g = canvas.getContext('2d'); let drawing = false, drawn = false, last = null;
+  g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111827';
+  const pt = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+  canvas.addEventListener('pointerdown', e => { drawing = true; last = pt(e); try { canvas.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
+  canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke(); last = p; drawn = true; e.preventDefault(); });
+  const end = () => { drawing = false; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); canvas.addEventListener('pointerleave', end);
+  return { clear() { g.clearRect(0, 0, canvas.width, canvas.height); drawn = false; }, isEmpty: () => !drawn, png: () => canvas.toDataURL('image/png').split(',')[1] };
+}
+
+ROUTES.pconsent = { title: 'ความยินยอมถ่ายภาพ', render: renderPhotoConsents };
+function renderPhotoConsents(host, param) {
+  const F = S.pcF || (S.pcF = { q: '', villageId: '', state: '' });
+  const stateOpts = [{ v: '', l: 'ทุกสถานะ' }].concat(Object.keys(PC.state).map(k => ({ v: k, l: PC.state[k][0] })), can('consent.verify') ? [{ v: 'UNREVIEWED', l: 'อสม. บันทึก — ยังไม่ตรวจ' }] : []);
+  const fb = filterBar([{ k: 'q', l: 'ค้นหา', type: 'search', ph: 'ชื่อ / รหัส / บ้านเลขที่', w: 'w-lg' }, { k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }, { k: 'state', l: 'สถานะ', type: 'select', opts: stateOpts }], F, () => lv.reload(1));
+  host.innerHTML = pageHead('ความยินยอมถ่ายภาพ', 'ตรวจสอบก่อนถ่ายภาพระหว่างเยี่ยมบ้าน • ผู้ให้ความยินยอมต้องเป็นผู้สูงอายุเอง หรือผู้อนุบาล/ผู้พิทักษ์ตามคำสั่งศาลเท่านั้น • ทุกการบันทึก/ถอน/ตรวจสอบเก็บเป็นประวัติ ไม่เขียนทับ') +
+    '<div class="card"><div class="card-b">' + fb.html + '</div><div id="pcL"></div></div>';
+  fb.bind(host);
+  const open = r => openPhotoConsent(r.Elderly_ID, () => lv.reload());
+  const lv = listView({ host: $('#pcL'), action: 'GET_PHOTO_CONSENTS', params: () => Object.assign({}, F), pageSize: 20, rowClick: open, empty: 'ไม่พบผู้สูงอายุตามเงื่อนไข',
+    top: res => { const c = res.counts || {}; return '<div class="card-b btns" style="padding-top:0" data-pccounts>' + ['NONE', 'PENDING_REVIEW', 'NEEDS_REVIEW', 'ACTIVE', 'WITHDRAWN', 'REJECTED', 'EXPIRED', 'DECLINED'].map(k => '<button type="button" class="btn sm ' + (F.state === k ? '' : 'ghost') + '" data-pcf="' + k + '">' + pcChip(k) + ' <b>' + Number(c[k] || 0).toLocaleString('th-TH') + '</b></button>').join('') +
+      (c.unreviewed && can('consent.verify') ? '<button type="button" class="btn sm ' + (F.state === 'UNREVIEWED' ? '' : 'ghost') + '" data-pcf="UNREVIEWED">' + chip('อสม. บันทึก ยังไม่ตรวจ', 'warn', 'eye') + ' <b>' + c.unreviewed + '</b></button>' : '') + '</div>'; },
+    after: () => { $$('[data-pcf]', host).forEach(b => b.onclick = () => { F.state = F.state === b.dataset.pcf ? '' : b.dataset.pcf; const s = $('[name="state"]', host); if (s) s.value = F.state; lv.reload(1); }); },
+    cols: [{ k: 'Name', l: 'ผู้สูงอายุ', f: r => '<b>' + esc(r.Name) + '</b><div class="muted small">' + esc(r.Elderly_ID) + ' • ' + esc(r.House_No || '') + ' หมู่ ' + nz(r.Village_No) + '</div>' },
+      { k: 'state', l: 'สถานะ', f: r => pcChip(r.state) + (r.hasPending && r.state !== 'PENDING_REVIEW' ? ' ' + chip('มีฉบับรอตรวจ', 'info') : '') + (r.unreviewed ? ' ' + chip('ยังไม่ตรวจ', 'warn') : '') + (r.legacy ? ' ' + chip('แบบเดิม', 'mute') : '') },
+      { k: 'p', l: 'วัตถุประสงค์', f: r => pcPurposeChips(r.purposes) },
+      { k: 'Recorded_At', l: 'บันทึกเมื่อ / โดย', f: r => r.Recorded_At ? thDateTime(r.Recorded_At) + '<div class="muted small">' + esc(r.Recorded_By_Name || '–') + '</div>' : '<span class="muted">–</span>' },
+      { k: 'Review_Due_Date', l: 'ทบทวน', f: r => r.Review_Due_Date ? thDate(r.Review_Due_Date) : '–' }] });
+  if (param) openPhotoConsent(param, () => lv.reload());
+}
+/** รายละเอียดความยินยอมของผู้สูงอายุ 1 ราย: สถานะ + ปุ่มตามสิทธิ์ + ประวัติทุกฉบับ */
+function openPhotoConsent(eid, onChange) {
+  let changed = false;
+  const m = openModal({ title: 'ความยินยอมการถ่ายภาพ', size: 'lg', body: skeleton(6), onClose: () => { if (changed && onChange) onChange(); } });
+  const load = async () => {
+    try {
+      const d = await api('GET_PHOTO_CONSENT_STATUS', { Elderly_ID: eid }); if (!m.el.isConnected) return;
+      const el = d.elderly, st = d.status, cur = st.current, pend = st.pending, openRow = pend || cur;
+      const acts = [];
+      if (d.can.record) acts.push(openRow ? '<button class="btn sec" data-pa="new">' + ic('edit', 15) + ' บันทึกฉบับใหม่ (แก้ไข)</button>' : '<button class="btn" data-pa="new">' + ic('shield', 15) + ' บันทึกความยินยอม</button>');
+      if (d.can.withdraw && openRow) acts.push('<button class="btn danger" data-pa="wd">' + ic('x', 15) + ' ถอนความยินยอม</button>');
+      if (d.can.review && pend) acts.push('<button class="btn" data-pa="rvp">' + ic('check', 15) + ' ตรวจสอบรายการรอ</button>');
+      if (d.can.review && cur) acts.push('<button class="btn sec" data-pa="rvc">' + ic('eye', 15) + ' ตรวจสอบ / ต้องทบทวน</button>');
+      const hcols = [{ k: 'Version_No', l: 'ฉบับ', f: r => '<b>' + esc(r.Version_No) + '</b><div class="muted small">' + esc(r.Photo_Consent_ID) + '</div>' },
+        { k: 'Status', l: 'สถานะ', f: r => chip((PC.row[r.Status] || [r.Status])[0], (PC.row[r.Status] || [0, 'mute'])[1]) + (r.Review_Flag ? ' ' + chip('ต้องทบทวน', 'warn') : '') + (r.Review_Result === 'VERIFIED' ? ' ' + chip('ตรวจแล้ว', 'good', 'check') : '') },
+        { k: 'Consent_Date', l: 'ให้ความยินยอม', f: r => thDate(r.Consent_Date) + (r.Consent_Time ? ' ' + esc(r.Consent_Time) : '') + '<div class="muted small">' + esc(PC.method[r.Consent_Method] || r.Consent_Method) + '</div>' },
+        { k: 'Consent_Giver_Name', l: 'ผู้ให้ความยินยอม', f: r => esc(r.Consent_Giver_Name) + '<div class="muted small">' + esc(PC.giver[r.Consent_Giver_Type] || r.Consent_Giver_Type) + (r.Relationship && r.Consent_Giver_Type !== 'SELF' ? ' (' + esc(r.Relationship) + ')' : '') + (r.Legal_Authority_Ref ? ' • ' + esc(r.Legal_Authority_Ref) : '') + '</div>' },
+        { k: 'p', l: 'วัตถุประสงค์', f: r => pcPurposeChips({ care: r.Care_Photo_Consent, storage: r.System_Storage_Consent, internal: r.Internal_Report_Consent, publicity: r.Publicity_Consent }) },
+        { k: 'Recorded_By_Name', l: 'บันทึก / ตรวจสอบ', f: r => esc(r.Recorded_By_Name) + ' <span class="muted small">' + thDateTime(r.Created_At) + '</span>' + (r.Consent_Receiver ? '<div class="muted small">ผู้รับความยินยอม: ' + esc(r.Consent_Receiver) + (r.Witness_Name ? ' • พยาน: ' + esc(r.Witness_Name) : '') + '</div>' : '') +
+          (r.Reviewed_By_Name ? '<div class="muted small">ตรวจโดย ' + esc(r.Reviewed_By_Name) + ' ' + thDateTime(r.Reviewed_At) + (r.Review_Note ? ': ' + esc(r.Review_Note) : '') + '</div>' : '') +
+          (r.Pending_Reason && r.Status === 'PENDING_REVIEW' ? '<div class="small">รอตรวจ: ' + esc(r.Pending_Reason) + '</div>' : '') +
+          (r.Withdraw_Date ? '<div class="small" style="color:var(--crit-ink)">ถอน (' + esc(r.Withdraw_Scope) + ') ' + thDate(r.Withdraw_Date) + ' แจ้งโดย ' + esc(r.Withdraw_Reported_By) + ': ' + esc(r.Withdraw_Reason) + (r.Withdrawn_By_Name ? ' • บันทึกโดย ' + esc(r.Withdrawn_By_Name) : '') + '</div>' : '') +
+          (r.Change_Reason ? '<div class="muted small">เหตุผลฉบับใหม่: ' + esc(r.Change_Reason) + '</div>' : '') + (r.Verbal_Statement ? '<div class="muted small">ถ้อยคำ: ' + esc(r.Verbal_Statement) + '</div>' : '') }];
+      const hacts = [];
+      if (d.can.evidence) hacts.push({ a: 'ev', l: 'หลักฐาน', icon: 'eye', show: r => r.hasEvidence }, { a: 'sig', l: 'ลายมือชื่อ', icon: 'pen', show: r => r.hasSignature });
+      if (d.can.record) hacts.push({ a: 'att', l: 'แนบหลักฐาน', icon: 'upload', show: r => !r.hasEvidence && (r.Status === 'ACTIVE' || r.Status === 'PENDING_REVIEW') });
+      m.body.innerHTML = '<div class="note-box mb"><b>' + esc(el.Name) + '</b> <span class="muted small">' + esc(el.Elderly_ID) + ' • เกิด ' + thDate(el.Birth_Date) + ' (อายุ ' + nz(el.Age) + ' ปี) • ' + esc(el.House_No || '') + ' หมู่ ' + nz(el.Village_No) + ' ' + esc(el.Village_Name || '') + '</span></div>' +
+        pcBanner(st, false, false) + (acts.length ? '<div class="btns mt mb">' + acts.join('') + '</div>' : '<div class="mb"></div>') +
+        '<div class="card"><div class="card-h"><h3>ประวัติความยินยอม (' + d.history.length + ' ฉบับ)</h3><div class="sp"></div><span class="muted small">ไม่มีการเขียนทับ — แก้ไข/ถอนบางส่วน = ฉบับใหม่</span></div><div data-hist>' + tableHtml(hcols, d.history, { empty: 'ยังไม่มีบันทึกในแบบฟอร์มใหม่', actions: hacts.length ? hacts : null }) + '</div></div>' +
+        (d.legacy.length ? '<div class="card mt"><div class="card-h"><h3>ความยินยอมถ่ายภาพแบบเดิม (ก่อน v1.7)</h3></div>' + tableHtml([{ k: 'Consent_ID', l: 'รหัส' }, { k: 'Consent_Date', l: 'วันที่', f: r => thDate(r.Consent_Date) }, { k: 'Given_By', l: 'ผู้ให้' }, { k: 'Relationship', l: 'ความสัมพันธ์' }, { k: 'w', l: 'สถานะ', f: r => r.Withdrawn_At ? chip('ถอนแล้ว ' + thDate(r.Withdrawn_At), 'mute') : r.Consent_Given ? chip('ยินยอม (ไม่ระบุวัตถุประสงค์)', 'warn') : chip('ไม่ยินยอม', 'crit') }], d.legacy) + '<div class="card-b muted small">ใช้ได้เฉพาะการถ่ายภาพเพื่อการดูแลและจัดเก็บ จนกว่าจะบันทึกด้วยแบบฟอร์มใหม่</div></div>' : '');
+      const after = () => { changed = true; load(); };
+      const on = { new: () => openPhotoConsentForm(d, openRow, after), wd: () => openPhotoConsentWithdraw(d, openRow, after), rvp: () => openPhotoConsentReview(pend, after), rvc: () => openPhotoConsentReview(cur, after) };
+      $$('[data-pa]', m.body).forEach(b => b.onclick = () => on[b.dataset.pa]());
+      bindTable($('[data-hist]', m.body), d.history, { ev: (r, b) => busy(b, () => viewConsentEvidence(r, 'evidence')), sig: (r, b) => busy(b, () => viewConsentEvidence(r, 'signature')), att: r => attachConsentEvidence(r, after) });
+    } catch (e) { if (!m.el.isConnected) return; m.body.innerHTML = errHtml(e); const rb = $('[data-retry]', m.body); if (rb) rb.onclick = load; }
+  };
+  load();
+  return m;
+}
+/** แบบฟอร์มบันทึกความยินยอม (ฉบับใหม่) — prev = ฉบับที่มีผล/รอตรวจ ที่จะถูกแทนที่ */
+function openPhotoConsentForm(d, prev, done) {
+  const el = d.elderly; const verbalOk = d.settings.verbalAllowed; const me = S.user.Full_Name || S.user.Username;
+  const methods = Object.assign({}, PC.method); if (!verbalOk) delete methods.VERBAL;
+  const pv = prev ? { Capacity_Status: prev.Capacity_Status, Consent_Giver_Type: prev.Consent_Giver_Type, Consent_Giver_Name: prev.Consent_Giver_Type === 'SELF' ? '' : prev.Consent_Giver_Name, Relationship: prev.Consent_Giver_Type === 'SELF' ? '' : prev.Relationship, Legal_Authority_Ref: prev.Legal_Authority_Ref } : {};
+  const fields = [
+    { k: 'h1', type: 'html', span: 2, l: 'ผู้ให้ความยินยอม', html: '<div class="warn-box small">' + ic('alert', 14) + ' <b>ห้ามให้ผู้ดูแลหรือญาติลงนามแทนโดยอัตโนมัติ</b> — ต้องขอจากผู้สูงอายุเองเมื่อตัดสินใจได้ ผู้ดูแล/ญาติให้ความยินยอมแทนได้เฉพาะเมื่อศาลมีคำสั่งแต่งตั้งเป็นผู้อนุบาล/ผู้พิทักษ์ และต้องตรวจเอกสารก่อน (ระบบจะให้เจ้าหน้าที่ตรวจสอบก่อนมีผล)</div>' },
+    { k: 'Capacity_Status', l: 'ความสามารถในการตัดสินใจของผู้สูงอายุ', type: 'select', opts: mapOpts(PC.capacity, '— เลือก —'), req: true },
+    { k: 'Consent_Giver_Type', l: 'ผู้ให้ความยินยอม', type: 'select', opts: mapOpts(PC.giver, '— เลือก —'), req: true },
+    { k: 'gw', type: 'html', span: 2, l: '', html: '<div data-gwarn class="hidden"></div>' },
+    { k: 'Consent_Giver_Name', l: 'ชื่อ-นามสกุลผู้แทนตามกฎหมาย', ph: 'ตามคำสั่งศาล' }, { k: 'Relationship', l: 'ความสัมพันธ์กับผู้สูงอายุ', ph: 'เช่น บุตร คู่สมรส' },
+    { k: 'Legal_Authority_Ref', l: 'เลขที่คดี / คำสั่งศาลที่แต่งตั้ง', span: 2, ph: 'เช่น คดีหมายเลขแดงที่ …/25.. ศาล…' },
+    { k: 'h2', type: 'html', span: 2, l: 'วัตถุประสงค์ (ถามทีละข้อ — ค่าเริ่มต้นคือไม่ยินยอม)', html: '<div class="opts" style="flex-direction:column;align-items:stretch">' + PC.purposes.map(p => '<label class="opt" style="justify-content:flex-start"><input type="checkbox" data-pp="' + p[0] + '"> <span><b>' + esc(p[1]) + '</b><br><span class="muted small">' + esc(p[2]) + '</span></span></label>').join('') + '</div><div class="muted small mt">ภาพเยี่ยมบ้านต้องได้ข้อ 1 และ 2 • ข้อ 3 ต้องได้ข้อ 1–2 ก่อน</div>' },
+    { k: 'h3', type: 'html', span: 2, l: '4. เผยแพร่ประชาสัมพันธ์ (ต้องถามแยก — ไม่ถือว่าครอบคลุมโดยข้อ 1)', html: '<div class="note-box" data-pub><div class="opts"><label class="opt on"><input type="radio" name="pubAns" value="NO" checked> ไม่ยินยอมให้เผยแพร่</label><label class="opt"><input type="radio" name="pubAns" value="YES"> ยินยอมให้เผยแพร่</label></div><label class="opt mt hidden" data-pubask style="justify-content:flex-start"><input type="checkbox" data-pubasked> ได้อธิบายและสอบถามเรื่องการเผยแพร่แยกต่างหาก และผู้ให้ความยินยอมตอบเองโดยสมัครใจ</label></div>' },
+    { k: 'Consent_Method', l: 'วิธีให้ความยินยอม', type: 'select', opts: mapOpts(methods, '— เลือก —'), req: true, help: verbalOk ? '' : 'หน่วยงานยังไม่อนุมัติวิธีด้วยวาจา' },
+    { k: 'Consent_Receiver', l: 'ผู้รับความยินยอม', req: true },
+    { k: 'Witness_Name', l: 'พยาน (ต้องไม่ใช่ผู้รับความยินยอม)' },
+    { k: 'Consent_Date', l: 'วันที่ให้ความยินยอม', type: 'date', def: today(), max: today(), req: true },
+    { k: 'Verbal_Statement', l: 'ถ้อยคำ/บริบทที่แสดงเจตนา (วิธีด้วยวาจา)', type: 'textarea', span: 2, max: 1000, ph: 'เช่น ผู้สูงอายุกล่าวว่า "ให้ถ่ายรูปแผลเพื่อส่งหมอดูได้" ต่อหน้าพยาน…' },
+    { k: 'signature', type: 'html', span: 2, l: 'ลายมือชื่อผู้ให้ความยินยอม', html: '<div data-sigbox><canvas data-sig width="600" height="200" style="width:100%;max-width:600px;height:auto;aspect-ratio:3/1;border:1px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;display:block" aria-label="พื้นที่ลงลายมือชื่อ"></canvas><div class="btns mt"><button type="button" class="btn sm ghost" data-sigclr>' + ic('refresh', 14) + ' ล้างลายมือชื่อ</button><span class="muted small">ให้ผู้ให้ความยินยอมลงลายมือชื่อเองด้วยนิ้ว/ปากกา</span></div></div>' },
+    { k: 'evidence', type: 'html', span: 2, l: 'หลักฐาน (ภาพถ่ายเอกสารที่ลงนาม หรือ PDF)', html: '<div class="pickers"><label class="btn sec">' + ic('camera', 15) + ' ถ่ายภาพเอกสาร<input type="file" accept="image/*" capture="environment" data-evf class="hidden"></label><label class="btn sec">' + ic('upload', 15) + ' เลือกไฟล์ (JPG/PNG/WEBP/PDF)<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-evf class="hidden"></label></div><div class="small mt" data-evinfo></div>' },
+    { k: 'Consent_Time', l: 'เวลา', type: 'time' }, { k: 'Expiry_Date', l: 'วันสิ้นสุดความยินยอม (ถ้ามี)', type: 'date', min: today() }
+  ].concat(prev ? [{ k: 'Change_Reason', l: 'เหตุผลที่บันทึกฉบับใหม่', type: 'textarea', span: 2, req: true, max: 1000 }] : [])
+   .concat([{ k: 'Note', l: 'หมายเหตุ', type: 'textarea', span: 2, max: 1000 }]);
+  let pad = null, ev = null, formRoot = null;
+  formModal({ title: (prev ? 'บันทึกความยินยอมฉบับใหม่ (ฉบับเดิมเก็บเป็นประวัติ)' : 'บันทึกความยินยอมการถ่ายภาพ'), size: 'lg',
+    intro: '<div class="note-box mb"><b>' + esc(el.Name) + '</b> • ' + esc(el.Elderly_ID) + ' • หมู่ ' + nz(el.Village_No) + ' ' + esc(el.Village_Name || '') + ' • เกิด ' + thDate(el.Birth_Date) + ' (อายุ ' + nz(el.Age) + ' ปี)<div class="muted small">ข้อมูลจากทะเบียนผู้สูงอายุ • ผู้บันทึก: ' + esc(me) + ' (จาก Session)</div></div>',
+    fields: fields, values: Object.assign({ Consent_Receiver: me }, pv),
+    onMount: root => {
+      formRoot = root; const form = $('form', root);
+      pad = sigPad($('[data-sig]', root)); $('[data-sigclr]', root).onclick = () => pad.clear();
+      const show = (k, on) => { const f = $('[data-field="' + k + '"]', root); if (f) f.classList.toggle('hidden', !on); };
+      const sync = () => {
+        const g = $('[name="Consent_Giver_Type"]', root).value, c = $('[name="Capacity_Status"]', root).value, mth = $('[name="Consent_Method"]', root).value;
+        const rep = g === 'LEGAL_GUARDIAN' || g === 'CURATOR';
+        ['Consent_Giver_Name', 'Relationship', 'Legal_Authority_Ref'].forEach(k => show(k, rep));
+        const w = $('[data-gwarn]', root); let msg = '', cls = 'warn-box';
+        if (g === 'OTHER') { msg = 'ญาติหรือผู้ดูแลที่ไม่มีคำสั่งศาลแต่งตั้ง <b>ให้ความยินยอมแทนผู้สูงอายุไม่ได้</b> — ให้ขอจากผู้สูงอายุเอง หรือผู้อนุบาล/ผู้พิทักษ์ตามคำสั่งศาล (หากบันทึก ระบบจะปฏิเสธและบันทึกเหตุการณ์)'; cls = 'crit-box'; }
+        else if (c === 'INCAPABLE_NO_ORDER') { msg = 'ยังไม่มีผู้มีอำนาจให้ความยินยอม — ห้ามถ่ายภาพ และให้ปรึกษาผู้รับผิดชอบข้อมูลส่วนบุคคลของหน่วยงาน'; cls = 'crit-box'; }
+        else if (rep) msg = 'ผู้แทนตามกฎหมาย: แนบสำเนาคำสั่งศาล/เอกสารแต่งตั้ง — บันทึกแล้วจะ "รอตรวจสอบ" จนกว่าเจ้าหน้าที่จะตรวจเอกสาร';
+        else if (c === 'UNCERTAIN') msg = 'ความสามารถในการตัดสินใจไม่ชัดเจน — บันทึกแล้วจะ "รอตรวจสอบ" ให้เจ้าหน้าที่ประเมินก่อนมีผล';
+        w.className = msg ? cls : 'hidden'; w.innerHTML = msg;
+        show('Witness_Name', mth === 'VERBAL' || mth === 'PAPER_SIGNATURE'); show('Verbal_Statement', mth === 'VERBAL'); show('signature', mth === 'E_SIGNATURE'); show('evidence', !!mth);
+        const evl = $('[data-field="evidence"] label', root); if (evl) evl.innerHTML = mth === 'PAPER_SIGNATURE' ? 'หลักฐานเอกสารที่ลงนาม (ภาพถ่ายหรือ PDF) <span class="req">*</span>' : 'หลักฐานเพิ่มเติม (ถ้ามี)';
+        const yes = $('input[name="pubAns"]:checked', root).value === 'YES'; $('[data-pubask]', root).classList.toggle('hidden', !yes);
+      };
+      form.addEventListener('change', sync); sync();
+      $$('[data-evf]', root).forEach(inp => inp.onchange = async () => {
+        const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return; const info = $('[data-evinfo]', root);
+        info.textContent = 'กำลังเตรียมไฟล์…';
+        try { ev = await prepEvidence(f); info.innerHTML = (ev.prev ? '<img alt="ตัวอย่างหลักฐาน" src="' + ev.prev + '" style="max-height:90px;border-radius:8px;vertical-align:middle"> ' : ic('inbox', 16) + ' ') + esc(f.name) + ' • ' + esc(ev.info) + ' <button type="button" class="btn sm ghost" data-evrm>นำออก</button>'; $('[data-evrm]', info).onclick = () => { ev = null; info.textContent = ''; }; }
+        catch (e) { ev = null; info.innerHTML = '<span style="color:var(--crit-ink)">' + esc(e.message) + '</span>'; }
+      });
+    },
+    validate: v => {
+      const root = formRoot; const err = {};
+      const mth = v.Consent_Method;
+      if (mth === 'VERBAL') { if (!v.Witness_Name) err.Witness_Name = 'วิธีด้วยวาจาต้องมีพยาน'; if (String(v.Verbal_Statement || '').length < 10) err.Verbal_Statement = 'กรุณาบันทึกถ้อยคำ/บริบท (อย่างน้อย 10 ตัวอักษร)'; }
+      if (mth === 'PAPER_SIGNATURE' && !ev) err.evidence = 'กรุณาแนบภาพถ่ายหรือ PDF ของเอกสารที่ลงนาม';
+      if (mth === 'E_SIGNATURE' && pad && pad.isEmpty()) err.signature = 'กรุณาให้ผู้ให้ความยินยอมลงลายมือชื่อ';
+      const pubYes = $('input[name="pubAns"]:checked', root) && $('input[name="pubAns"]:checked', root).value === 'YES';
+      if (pubYes && !$('[data-pubasked]', root).checked) err.h3 = 'กรุณายืนยันว่าได้สอบถามเรื่องการเผยแพร่แยกต่างหาก';
+      return err;
+    },
+    onSubmit: (v, m) => {
+      const root = m.el; const data = Object.assign({}, v, { Elderly_ID: el.Elderly_ID });
+      PC.purposes.forEach(p => { data[p[0]] = $('[data-pp="' + p[0] + '"]', root).checked; });
+      data.Publicity_Consent = $('input[name="pubAns"]:checked', root).value === 'YES';
+      data.Publicity_Separately_Asked = data.Publicity_Consent && $('[data-pubasked]', root).checked;
+      if (prev) data.Supersedes_ID = prev.Photo_Consent_ID;
+      if (v.Consent_Giver_Type === 'SELF') { delete data.Consent_Giver_Name; delete data.Relationship; delete data.Legal_Authority_Ref; }
+      if (v.Consent_Method === 'E_SIGNATURE') data.signature = pad.png();
+      if (ev) data.evidence = { mimeType: ev.mimeType, base64: ev.base64 };
+      if (v.Consent_Method !== 'VERBAL') delete data.Verbal_Statement;
+      if (!data.Care_Photo_Consent || !data.System_Storage_Consent) {
+        return dlg.confirm('ไม่ได้ยินยอมข้อ 1 หรือ 2', 'บันทึกเป็น "ไม่ยินยอมให้ถ่าย/เก็บภาพ" — จะแนบภาพเยี่ยมบ้านให้ผู้สูงอายุรายนี้ไม่ได้' + (prev ? ' และภาพเดิมจะถูกซ่อนไปถังขยะ' : '') + ' ยืนยันหรือไม่', { danger: true, ok: 'บันทึก' })
+          .then(ok => { if (!ok) throw new ApiError('CANCELLED', 'ยกเลิก'); return api('SAVE_PHOTO_CONSENT', data, { timeout: 120000 }); });
+      }
+      return api('SAVE_PHOTO_CONSENT', data, { timeout: 120000 });
+    },
+    success: false,
+    done: r => { toast(r.Status === 'ACTIVE' ? 'บันทึกความยินยอมแล้ว — มีผลทันที' : 'บันทึกแล้ว — รอเจ้าหน้าที่ตรวจสอบก่อนมีผล', r.Status === 'ACTIVE' ? 'ok' : 'warn'); if (r.photosTrashed) toast('ซ่อนภาพการเยี่ยมบ้าน ' + r.photosTrashed + ' ภาพ (ย้ายไปถังขยะ)', 'warn'); if (done) done(r); } });
+}
+function openPhotoConsentWithdraw(d, row, done) {
+  const opts = [{ v: 'ALL', l: PC.scope.ALL }].concat(row.Status === 'ACTIVE' ? [row.Internal_Report_Consent ? { v: 'INTERNAL_REPORT', l: PC.scope.INTERNAL_REPORT } : null, row.Publicity_Consent ? { v: 'PUBLICITY', l: PC.scope.PUBLICITY } : null].filter(Boolean) : []);
+  formModal({ title: 'ถอนความยินยอมการถ่ายภาพ', danger: true, submitText: 'บันทึกการถอน',
+    intro: '<div class="warn-box mb">ผู้สูงอายุหรือผู้แทนถอนความยินยอมได้ทุกเมื่อ • ประวัติฉบับเดิมยังเก็บไว้ • ระบบแจ้งเจ้าหน้าที่ให้หยุดใช้ภาพตามวัตถุประสงค์ที่ถอน' + (row.Status === 'PENDING_REVIEW' ? '<br>ฉบับที่รอตรวจสอบถอนได้เฉพาะทั้งหมด' : '') + '</div>',
+    fields: [{ k: 'Scope', l: 'ขอบเขตการถอน', type: 'select', opts: opts, req: true, span: 2 }, { k: 'Withdraw_Date', l: 'วันที่แจ้งถอน', type: 'date', def: today(), max: today(), req: true }, { k: 'Withdraw_Reported_By', l: 'ผู้แจ้งถอน', req: true, ph: 'เช่น ผู้สูงอายุแจ้งด้วยตนเอง' }, { k: 'Withdraw_Reason', l: 'เหตุผล / รายละเอียด / ช่องทางที่แจ้ง', type: 'textarea', span: 2, req: true, max: 500 }],
+    onSubmit: async v => {
+      if (v.Scope === 'ALL' && !(await dlg.confirm('ถอนความยินยอมทั้งหมด?', 'ภาพการเยี่ยมบ้านทั้งหมดของผู้สูงอายุรายนี้จะถูกซ่อนไปถังขยะ และแนบภาพใหม่ไม่ได้จนกว่าจะได้รับความยินยอมใหม่', { danger: true, ok: 'ถอนทั้งหมด' }))) throw new ApiError('CANCELLED', 'ยกเลิก');
+      return api('WITHDRAW_PHOTO_CONSENT', Object.assign({}, v, { Scope: [v.Scope], Photo_Consent_ID: row.Photo_Consent_ID }));
+    },
+    success: false, done: r => { toast('บันทึกการถอนความยินยอมแล้ว' + (r.photosTrashed ? ' — ซ่อนภาพ ' + r.photosTrashed + ' ภาพ (ถังขยะ)' : '')); if (done) done(r); } });
+}
+function openPhotoConsentReview(row, done) {
+  const res = row.Status === 'PENDING_REVIEW' ? { VERIFY: 'อนุมัติ — ตรวจเอกสาร/ความสามารถแล้ว ให้มีผล', REJECT: 'ไม่อนุมัติ' } : { VERIFY: 'ตรวจสอบแล้ว ถูกต้อง (เริ่มนับรอบทบทวนใหม่)', FLAG: 'ต้องทบทวน (ยังใช้ได้ แต่ต้องสอบถามใหม่)', REJECT: 'ไม่อนุมัติ (หยุดใช้ — ภาพจะถูกซ่อน)' };
+  formModal({ title: 'ตรวจสอบความยินยอม ฉบับที่ ' + row.Version_No,
+    intro: '<div class="note-box mb">ผู้ให้: <b>' + esc(row.Consent_Giver_Name) + '</b> (' + esc(PC.giver[row.Consent_Giver_Type] || '') + ')' + (row.Legal_Authority_Ref ? ' • คำสั่งศาล: ' + esc(row.Legal_Authority_Ref) : '') + '<br>ความสามารถ: ' + esc(PC.capacity[row.Capacity_Status] || row.Capacity_Status) + ' • วิธี: ' + esc(PC.method[row.Consent_Method] || '') + ' • บันทึกโดย ' + esc(row.Recorded_By_Name) + ' ' + thDateTime(row.Created_At) +
+      (row.Pending_Reason ? '<br>เหตุที่ต้องตรวจ: ' + esc(row.Pending_Reason) : '') + '<div class="muted small">เปิดดูหลักฐาน/ลายมือชื่อได้จากตารางประวัติ (การเปิดดูถูกบันทึก)</div></div>',
+    fields: [{ k: 'Result', l: 'ผลการตรวจสอบ', type: 'select', opts: mapOpts(res, '— เลือก —'), req: true, span: 2 }, { k: 'Note', l: 'บันทึกผลการตรวจสอบ', type: 'textarea', span: 2, max: 500, help: 'จำเป็น ยกเว้นยืนยันฉบับที่มีผลอยู่แล้ว' }],
+    onSubmit: v => api('REVIEW_PHOTO_CONSENT', Object.assign({}, v, { Photo_Consent_ID: row.Photo_Consent_ID })),
+    success: false, done: r => { toast({ VERIFY: 'บันทึกผลตรวจสอบแล้ว', FLAG: 'ระบุว่าต้องทบทวนแล้ว', REJECT: 'บันทึกว่าไม่อนุมัติแล้ว' }[r.result] + (r.photosTrashed ? ' — ซ่อนภาพ ' + r.photosTrashed + ' ภาพ' : '')); if (done) done(r); } });
+}
+async function viewConsentEvidence(row, kind) {
+  try {
+    const d = await api('GET_PHOTO_CONSENT_EVIDENCE', { Photo_Consent_ID: row.Photo_Consent_ID, kind: kind }, { timeout: 90000 });
+    const b64 = String(d.base64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
+    let url = '', body;
+    if (d.mimeType === 'application/pdf') {
+      const bin = atob(b64); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      body = '<iframe title="หลักฐานความยินยอม (PDF)" src="' + url + '" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px"></iframe><div class="btns mt"><a class="btn sm sec" href="' + url + '" download="' + esc(row.Photo_Consent_ID) + '.pdf">' + ic('dl', 14) + ' ดาวน์โหลด PDF</a></div>';
+    } else body = '<div class="lb-img"><img alt="' + (kind === 'signature' ? 'ลายมือชื่อ' : 'หลักฐานความยินยอม') + '" src="' + photoSrc(d.mimeType, b64) + '"' + (kind === 'signature' ? ' style="background:#fff"' : '') + '></div>';
+    openModal({ title: (kind === 'signature' ? 'ลายมือชื่ออิเล็กทรอนิกส์' : 'หลักฐานความยินยอม') + ' — ฉบับที่ ' + row.Version_No, size: 'lg', body: body + '<div class="muted small mt">ข้อมูลอ่อนไหว ห้ามบันทึกหน้าจอหรือส่งต่อ • การเปิดดูถูกบันทึกใน Audit Log</div>', onClose: () => { if (url) URL.revokeObjectURL(url); } });
+  } catch (e) { showErr(e); }
+}
+function attachConsentEvidence(row, done) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp,application/pdf';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try { const ev = await prepEvidence(f); if (!(await dlg.confirm('แนบหลักฐานให้ฉบับที่ ' + row.Version_No + '?', f.name + ' • ' + ev.info + ' — แนบแล้วเปลี่ยนไม่ได้ (ต้องบันทึกฉบับใหม่)'))) return; await api('ATTACH_PHOTO_CONSENT_EVIDENCE', { Photo_Consent_ID: row.Photo_Consent_ID, mimeType: ev.mimeType, base64: ev.base64 }, { timeout: 120000 }); toast('แนบหลักฐานแล้ว'); if (done) done(); }
+    catch (e) { if (e instanceof ApiError) showErr(e); else toast(e.message, 'err'); }
+  };
+  inp.click();
+}
+
+ROUTES.photos = { title: 'ภาพถ่ายการเยี่ยมบ้าน', render: renderPhotos };
+function renderPhotos(host, param) {
+  const tabs = [['dash', 'Dashboard'], ['gallery', 'แกลเลอรี'], ['timeline', 'ประวัติรายบุคคล (Timeline)']].concat(can('photo.manage') ? [['trash', 'ถังขยะ'], ['maint', 'บำรุงรักษา']] : []);
+  let tab = param ? 'timeline' : (S.photoTab || 'dash'); if (!tabs.some(t => t[0] === tab)) tab = 'dash';
+  host.innerHTML = pageHead('ภาพถ่ายการเยี่ยมบ้าน', 'ภาพเก็บใน Google Drive ส่วนตัวของหน่วยงาน (ไม่มีลิงก์สาธารณะ) • เห็นเฉพาะผู้สูงอายุในขอบเขตสิทธิ์ของคุณ • การเปิดดูภาพถูกบันทึก',
+    can('visit.create') ? '<button class="btn" id="phNew">' + ic('camera', 16) + ' บันทึกการเยี่ยม + ภาพ</button>' : '') +
+    '<div class="tabs" role="tablist">' + tabs.map(t => '<button role="tab" data-pt="' + t[0] + '">' + esc(t[1]) + '</button>').join('') + '</div><div id="phBody"></div>';
+  const body = $('#phBody');
+  const go = (t, p) => { tab = t; S.photoTab = t === 'timeline' ? S.photoTab : t; S.pageSeq++; destroyCharts(); $$('[data-pt]', host).forEach(b => b.classList.toggle('on', b.dataset.pt === tab)); ({ dash: photoDash, gallery: photoGallery, timeline: photoTimeline, trash: photoTrash, maint: photoMaint })[tab](body, p); };
+  $$('[data-pt]', host).forEach(b => b.onclick = () => go(b.dataset.pt));
+  const nb = $('#phNew'); if (nb) nb.onclick = () => openVisitForm(null, null, () => { if (tab !== 'timeline') go(tab); });
+  go(tab, param);
+}
+function photoDash(body) {
+  const F = S.photoDashF || (S.photoDashF = { villageId: '', dateFrom: '', dateTo: '' });
+  const fb = filterBar([{ k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }, { k: 'dateFrom', l: 'ตั้งแต่', type: 'date' }, { k: 'dateTo', l: 'ถึง', type: 'date' }], F, () => load());
+  body.innerHTML = '<div class="card mb"><div class="card-b">' + fb.html + '<div class="muted small mt">ค่าเริ่มต้น 12 เดือนล่าสุด • นับเฉพาะการเยี่ยมที่ดำเนินการแล้ว (เยี่ยมแล้ว / ต้องติดตามซ้ำ) • ผู้สูงอายุนับครั้งเดียวแม้เยี่ยมหลายครั้ง</div></div></div><div id="pdB"></div>';
+  fb.bind(body);
+  const load = async () => {
+    const seq = S.pageSeq; const b = $('#pdB'); destroyCharts();
+    b.innerHTML = '<div class="kpis">' + Array.from({ length: 5 }, () => '<div class="kpi"><div class="skel"></div><div class="skel" style="height:26px;width:50%"></div></div>').join('') + '</div>';
+    try {
+      const d = await api('GET_PHOTO_DASHBOARD', F); if (seq !== S.pageSeq) return;
+      const t = d.totals; const fmt = n => Number(n || 0).toLocaleString('th-TH');
+      b.innerHTML = '<div class="muted small">ช่วงวันที่ ' + thDate(d.range.dateFrom) + ' – ' + thDate(d.range.dateTo) + '</div><div class="kpis">' +
+        [['home', 'จำนวนครั้งเยี่ยมบ้าน', fmt(t.visits), 'ครั้ง'], ['users', 'ผู้สูงอายุที่ได้รับการเยี่ยม', fmt(t.elderlyVisited), 'คน (ไม่นับซ้ำ) จาก ' + fmt(t.elderlyInScope)], ['follow', 'ความครอบคลุม', t.coverage + '%', 'ของผู้สูงอายุในขอบเขต'], ['camera', 'จำนวนภาพถ่าย', fmt(t.photos), 'ภาพ'], ['image', 'การเยี่ยมที่มีภาพ', fmt(t.visitsWithPhotos), 'จาก ' + fmt(t.visits) + ' ครั้ง']]
+          .map(k => '<div class="kpi" style="cursor:default"><span class="lbl"><span class="ic">' + ic(k[0], 16) + '</span>' + esc(k[1]) + '</span><span class="val">' + esc(k[2]) + '</span><span class="sub">' + esc(k[3]) + '</span></div>').join('') + '</div>' +
+        '<div class="charts">' + chartCard('phm', 'ประวัติการเยี่ยมรายเดือน', 'จำนวนครั้งเยี่ยม และจำนวนผู้สูงอายุที่ได้รับการเยี่ยม (ไม่นับซ้ำในเดือน)', legendHtml([['ครั้งเยี่ยม', CH.s1], ['ผู้สูงอายุ (คน)', CH.s2], ['ภาพถ่าย', CH.s3]])) +
+        chartCard('phv', 'สรุปตามหมู่บ้าน', 'ผู้สูงอายุที่ได้รับการเยี่ยม เทียบกับทั้งหมดในหมู่บ้าน', legendHtml([['ได้รับการเยี่ยม', CH.s1], ['ยังไม่ได้รับการเยี่ยม', CH.muted]])) + '</div>' +
+        '<div class="card mt"><div class="card-h"><h3>สรุปตามหมู่บ้าน</h3></div>' + tableHtml([{ k: 'v', l: 'หมู่บ้าน', f: r => 'หมู่ ' + nz(r.Village_No) + ' ' + esc(r.Village_Name) }, { k: 'elderly', l: 'ผู้สูงอายุ (คน)', num: true }, { k: 'elderlyVisited', l: 'ได้รับการเยี่ยม (คน)', num: true }, { k: 'cov', l: 'ครอบคลุม', num: true, f: r => r.elderly ? Math.round(r.elderlyVisited * 1000 / r.elderly) / 10 + '%' : '–' }, { k: 'visits', l: 'ครั้งเยี่ยม', num: true }, { k: 'photos', l: 'ภาพถ่าย', num: true }], d.villages, { empty: 'ไม่มีข้อมูล' }) + '</div>';
+      const ml = d.monthly.map(x => { const p = x.month.split('-'); return TH_M[+p[1] - 1] + ' ' + String(+p[0] + 543).slice(2); });
+      mountChart('phm', { type: 'bar', data: { labels: ml, datasets: [{ label: 'ครั้งเยี่ยม', data: d.monthly.map(x => x.visits), backgroundColor: CH.s1 }, { label: 'ผู้สูงอายุ (คน)', data: d.monthly.map(x => x.elderlyVisited), backgroundColor: CH.s2 }, { type: 'line', label: 'ภาพถ่าย', data: d.monthly.map(x => x.photos), borderColor: CH.s3, backgroundColor: CH.s3 }] }, options: { scales: { x: axisX(), y: axisY() } } },
+        [{ k: 'm', l: 'เดือน' }, { k: 'visits', l: 'ครั้งเยี่ยม', num: true }, { k: 'elderlyVisited', l: 'ผู้สูงอายุ (คน)', num: true }, { k: 'photos', l: 'ภาพถ่าย', num: true }], d.monthly.map((x, k) => Object.assign({ m: ml[k] }, x)));
+      const vl = d.villages.map(v => 'หมู่ ' + v.Village_No);
+      mountChart('phv', { type: 'bar', data: { labels: vl, datasets: [{ label: 'ได้รับการเยี่ยม', data: d.villages.map(v => v.elderlyVisited), backgroundColor: CH.s1 }, { label: 'ยังไม่ได้รับการเยี่ยม', data: d.villages.map(v => Math.max(0, v.elderly - v.elderlyVisited)), backgroundColor: CH.muted }] }, options: { scales: { x: axisX(true), y: axisY(true) } } },
+        [{ k: 'l', l: 'หมู่บ้าน' }, { k: 'elderlyVisited', l: 'ได้รับการเยี่ยม', num: true }, { k: 'rest', l: 'ยังไม่ได้รับการเยี่ยม', num: true }], d.villages.map((v, k) => ({ l: vl[k], elderlyVisited: v.elderlyVisited, rest: Math.max(0, v.elderly - v.elderlyVisited) })),
+        k => { const v = d.villages[k]; if (v) { S.photoGalF = Object.assign(S.photoGalF || {}, { villageId: v.Village_ID, dateFrom: d.range.dateFrom, dateTo: d.range.dateTo }); $('[data-pt="gallery"]').click(); } });
+    } catch (e) { if (seq !== S.pageSeq) return; b.innerHTML = '<div class="card">' + errHtml(e) + '</div>'; $('[data-retry]', b).onclick = load; }
+  };
+  load();
+}
+function photoGallery(body) {
+  const F = S.photoGalF || (S.photoGalF = { q: '', villageId: '', dateFrom: '', dateTo: '' });
+  const fb = filterBar([{ k: 'q', l: 'ค้นหา', type: 'search', ph: 'ชื่อ / รหัส / คำอธิบายภาพ', w: 'w-lg' }, { k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }, { k: 'dateFrom', l: 'วันที่เยี่ยมตั้งแต่', type: 'date' }, { k: 'dateTo', l: 'ถึง', type: 'date' }], F, () => g.reload());
+  body.innerHTML = '<div class="card"><div class="card-b">' + fb.html + '</div><div class="card-b" id="phG"></div></div>';
+  fb.bind(body);
+  const g = photoGrid($('#phG'), () => Object.assign({}, F), { empty: 'ไม่พบภาพตามเงื่อนไข' });
+}
+function photoTrash(body) {
+  body.innerHTML = '<div class="note-box mb">ภาพที่ถูกลบจะอยู่ในถังขยะ ' + photoSetting('PHOTO_TRASH_DAYS', 30) + ' วัน แล้วงานอัตโนมัติรายวันจะลบถาวร (ย้ายไปถังขยะของ Google Drive) • กู้คืนได้เฉพาะผู้ดูแลระบบ • ภาพที่ซ่อนเพราะถอนความยินยอม กู้คืนได้หลังบันทึกความยินยอมใหม่</div><div class="card"><div class="card-b" id="phT"></div></div>';
+  photoGrid($('#phT'), { status: 'TRASHED' }, { empty: 'ถังขยะว่าง' });
+}
+function photoTimeline(body, eid) {
+  body.innerHTML = '<div class="card mb"><div class="card-b"><div class="field" style="max-width:520px"><label for="tlPick">ผู้สูงอายุ</label><div class="picker"><input type="hidden" name="tlE"><input class="inp" id="tlPick" data-picker="tlE" autocomplete="off" placeholder="พิมพ์ชื่อ นามสกุล รหัส หรือบ้านเลขที่ เพื่อค้นหา"><div class="picker-list hidden"></div></div></div></div></div><div id="tlB"></div>';
+  const tl = $('#tlB');
+  const load = async id => {
+    const seq = S.pageSeq; tl.innerHTML = '<div class="card">' + skeleton(5) + '</div>';
+    try {
+      const [d, ph] = await Promise.all([api('GET_ELDERLY_VISIT_TIMELINE', { Elderly_ID: id }), api('GET_HOME_VISIT_PHOTOS', { Elderly_ID: id, withThumbs: true, pageSize: 24 })]);
+      if (seq !== S.pageSeq) return;
+      const thumbs = {}; ph.items.forEach(p => { thumbs[p.Photo_ID] = p.thumb; });
+      const el = d.elderly; $('#tlPick').value = el.Name + ' (' + el.Elderly_ID + ')';
+      const all = []; d.visits.forEach(v => v.photos.forEach(p => { p.thumb = thumbs[p.Photo_ID] || ''; all.push(p); }));
+      tl.innerHTML = '<div class="card mb"><div class="card-b"><div class="btns" style="justify-content:space-between"><div><h3 style="font-size:18px">' + esc(el.Name) + '</h3><div class="muted small">' + esc(el.Elderly_ID) + ' • ' + esc(el.House_No || '') + ' หมู่ ' + nz(el.Village_No) + ' ' + esc(el.Village_Name || '') + '</div></div>' +
+        '<div class="btns">' + pcChip(d.photoConsent ? d.photoConsent.state : (d.consentPhoto ? 'ACTIVE' : 'NONE'), 'ความยินยอมถ่ายภาพ: ') + '<button class="btn sm sec" data-pcopen>' + ic('shield', 14) + ' ความยินยอม</button><a class="btn sm ghost" href="#/elderly/' + encodeURIComponent(el.Elderly_ID) + '">ทะเบียน ›</a></div></div>' +
+        '<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + [['เยี่ยมแล้ว', d.stats.visits + ' ครั้ง'], ['ภาพถ่าย', d.stats.photos + ' ภาพ'], ['เยี่ยมครั้งแรก', d.stats.firstVisit ? thDate(d.stats.firstVisit) : '–'], ['เยี่ยมล่าสุด', d.stats.lastVisit ? thDate(d.stats.lastVisit) : '–']].map(k => '<div class="kpi" style="cursor:default"><span class="lbl">' + esc(k[0]) + '</span><span class="val" style="font-size:20px">' + k[1] + '</span></div>').join('') + '</div></div></div>' +
+        (d.visits.length ? '<div class="card"><div class="card-b"><div class="tl">' + d.visits.map((v, k) => '<div class="tl-i ' + (v.Follow_Status === 'SCHEDULED' ? 'sch' : '') + '"><div class="btns" style="justify-content:space-between"><div><b>' + thDateFull(v.Visit_Date) + '</b>' + (v.Visit_Time ? ' <span class="muted small">' + esc(v.Visit_Time) + '</span>' : '') + ' ' + statusChip(L.visitStatus, v.Follow_Status, VISIT_KIND) + ' <span class="muted small">' + esc(L.visitType[v.Visit_Type] || v.Visit_Type) + ' • ' + esc(v.Visitor_Name) + '</span></div>' +
+          '<div class="btns">' + (can('visit.create') ? '<button class="btn sm sec" data-up="' + k + '">' + ic('camera', 14) + ' เพิ่มภาพ</button>' : '') + '<button class="btn sm ghost" data-open="' + k + '">รายละเอียด</button></div></div>' +
+          (v.Problems_Found || v.Visit_Result ? '<div class="small mt" style="margin-top:4px">' + (v.Problems_Found ? '<span class="muted">ปัญหา:</span> ' + esc(v.Problems_Found) + ' ' : '') + (v.Visit_Result ? '<span class="muted">ผล:</span> ' + esc(v.Visit_Result) : '') + '</div>' : '') +
+          (v.photos.length ? '<div class="gal">' + v.photos.map(p => photoTile(p, all.indexOf(p))).join('') + '</div>' : '') + '</div>').join('') + '</div></div></div>'
+          : '<div class="card"><div class="empty">' + ic('home', 36) + '<div>ยังไม่มีประวัติการเยี่ยมบ้าน</div></div></div>');
+      if (all.length > ph.items.length) tl.insertAdjacentHTML('beforeend', '<div class="muted small mt">แสดงภาพย่อ 24 ภาพล่าสุด ภาพที่เหลือคลิกเพื่อเปิดดู</div>');
+      const reload = () => load(id);
+      tl.onclick = e => {
+        if (e.target.closest('[data-pcopen]')) { openPhotoConsent(el.Elderly_ID, reload); return; }
+        const t = e.target.closest('[data-ph]'); if (t) { openPhotoViewer(all, +t.dataset.ph, { onChange: reload }); return; }
+        const u = e.target.closest('[data-up]'); if (u) { const v = d.visits[+u.dataset.up]; openPhotoUploader({ Visit_ID: v.Visit_ID, Elderly_ID: el.Elderly_ID, Name: el.Name, Visit_Date: v.Visit_Date }, reload); return; }
+        const o = e.target.closest('[data-open]'); if (o) { const v = d.visits[+o.dataset.open]; openVisitForm({ Elderly_ID: el.Elderly_ID, Name: el.Name }, Object.assign({ Elderly_ID: el.Elderly_ID, Name: el.Name }, v), reload); }
+      };
+      if (location.hash !== '#/photos/' + encodeURIComponent(id)) history.replaceState(null, '', '#/photos/' + encodeURIComponent(id));
+    } catch (e) { if (seq !== S.pageSeq) return; tl.innerHTML = '<div class="card">' + errHtml(e) + '</div>'; $('[data-retry]', tl).onclick = () => load(id); }
+  };
+  bindPickers(body, it => { if (it && it.Elderly_ID) load(it.Elderly_ID); });
+  if (eid) load(eid); else tl.innerHTML = '<div class="card"><div class="empty">' + ic('search', 36) + '<div>ค้นหาและเลือกผู้สูงอายุเพื่อดูประวัติการเยี่ยมบ้านและภาพถ่าย</div></div></div>';
+}
+function photoMaint(body) {
+  body.innerHTML = '<div class="card">' + skeleton(4) + '</div>';
+  const load = async (scan) => {
+    const seq = S.pageSeq;
+    try {
+      const d = await api('PHOTO_MAINTENANCE_PREVIEW', scan ? { scanOrphans: true, checkFiles: true } : {}, { timeout: 330000 }); if (seq !== S.pageSeq) return;
+      const c = d.counts; const os = d.orphanScan; const fc = d.fileCheck;
+      body.innerHTML = (d.folders.warning ? '<div class="crit-box mb">' + ic('alert', 14) + ' ' + esc(d.folders.warning) + '</div>' : '') +
+        '<div class="kpis">' + [['ภาพที่ใช้งาน', c.active], ['ในถังขยะ', c.trashed], ['ครบกำหนดลบถาวร', c.dueForPurge], ['ลบถาวรแล้ว (ประวัติ)', c.purged], ['ภาพเดิม (ก่อน v1.6) รอย้าย', d.legacyPending]].map(k => '<div class="kpi" style="cursor:default"><span class="lbl">' + esc(k[0]) + '</span><span class="val">' + Number(k[1] || 0).toLocaleString('th-TH') + '</span></div>').join('') + '</div>' +
+        '<div class="card mb"><div class="card-h"><h3>งานบำรุงรักษา</h3></div><div class="card-b"><div class="btns">' +
+        '<button class="btn sec" data-m="MIGRATE_LEGACY"' + (d.legacyPending ? '' : ' disabled') + '>ย้ายภาพเดิมเข้าระบบใหม่ (' + d.legacyPending + ')</button>' +
+        '<button class="btn sec" data-m="PURGE_DUE"' + (c.dueForPurge ? '' : ' disabled') + '>ลบถาวรภาพที่ครบกำหนด (' + c.dueForPurge + ')</button>' +
+        '<button class="btn sec" data-scan>' + ic('search', 14) + ' สแกนไฟล์กำพร้า / ตรวจไฟล์หาย</button></div>' +
+        '<div class="help mt">ย้ายภาพเดิม: สร้างรายการในตารางภาพใหม่ให้ภาพที่แนบก่อน v1.6 (ไม่ย้ายไฟล์ ไม่แก้ข้อมูลเดิม) • ไฟล์กำพร้า = ไฟล์ในโฟลเดอร์ภาพที่ไม่มีรายการอ้างอิง (เช่น ระบบหยุดกลางทางขณะอัปโหลด) • ค่าตั้งค่า: ขนาดสูงสุด ' + d.settings.PHOTO_MAX_MB + ' MB, ' + d.settings.PHOTO_MAX_PER_VISIT + ' ภาพ/ครั้ง, ถังขยะ ' + d.settings.PHOTO_TRASH_DAYS + ' วัน, อสม. แก้/ลบภาพตนเองภายใน ' + d.settings.PHOTO_OWNER_EDIT_HOURS + ' ชม. (แก้ไขที่ จัดการระบบ › ตั้งค่า)</div></div></div>' +
+        (fc ? '<div class="card mb"><div class="card-h"><h3>ตรวจไฟล์ที่รายการอ้างอิง (' + fc.checked + ' รายการ)</h3></div>' + (fc.missingCount ? tableHtml([{ k: 'Photo_ID', l: 'รหัสภาพ' }, { k: 'problem', l: 'ปัญหา' }], fc.missing) : '<div class="card-b">' + chip('ไม่พบไฟล์หาย', 'good', 'check') + '</div>') + '</div>' : '') +
+        (os ? '<div class="card"><div class="card-h"><h3>ไฟล์กำพร้า ' + os.orphans.length + ' ไฟล์</h3><div class="sp"></div>' + (os.complete ? '' : chip('สแกนไม่ครบ (หมดเวลา) — กดสแกนอีกครั้ง', 'warn')) + '</div>' +
+          (os.orphans.length ? '<div id="orT">' + tableHtml([{ k: 'sel', l: '', f: (r, i) => '<input type="checkbox" data-of="' + esc(r.fileId) + '" aria-label="เลือกไฟล์">' }, { k: 'name', l: 'ชื่อไฟล์' }, { k: 'kind', l: 'ชนิด' }, { k: 'created', l: 'สร้างเมื่อ', f: r => thDateTime(r.created) }, { k: 'note', l: 'ผลตรวจ', f: r => (r.action === 'RECOVER' ? chip('กู้คืนได้', 'good') : chip('ทิ้ง', 'mute')) + ' <span class="small">' + esc(r.note) + '</span>' }], os.orphans) + '</div>' +
+            '<div class="card-b btns"><button class="btn" data-o="ORPHAN_RECOVER">กู้คืนที่เลือก</button><button class="btn danger" data-o="ORPHAN_DISCARD">ทิ้งที่เลือก (ไปถังขยะ Drive)</button><span class="muted small">สแกนไฟล์แล้ว ' + os.scanned + ' ไฟล์</span></div>' : '<div class="card-b">' + chip('ไม่พบไฟล์กำพร้า', 'good', 'check') + ' <span class="muted small">สแกนแล้ว ' + os.scanned + ' ไฟล์</span></div>') + '</div>' : '');
+      $$('[data-m]', body).forEach(b => b.onclick = async () => {
+        if (!(await dlg.confirm(b.textContent, b.dataset.m === 'PURGE_DUE' ? 'ไฟล์จะถูกย้ายไปถังขยะของ Google Drive และกู้คืนผ่านระบบไม่ได้อีก' : 'ดำเนินการต่อหรือไม่', { danger: b.dataset.m === 'PURGE_DUE' }))) return;
+        busy(b, async () => { try { const r = await api('PHOTO_MAINTENANCE_RUN', { mode: b.dataset.m }, { timeout: 330000 }); toast(b.dataset.m === 'MIGRATE_LEGACY' ? 'ย้ายแล้ว ' + r.migrated + ' ภาพ' + (r.skipped.length ? ' ข้าม ' + r.skipped.length : '') : 'ลบถาวร ' + r.purged + ' ภาพ' + (r.failed ? ' ไม่สำเร็จ ' + r.failed : '')); load(); } catch (e) { showErr(e); } });
+      });
+      const sb = $('[data-scan]', body); sb.onclick = () => busy(sb, () => load(true));
+      $$('[data-o]', body).forEach(b => b.onclick = async () => {
+        const ids = $$('[data-of]:checked', body).map(x => x.dataset.of); if (!ids.length) { toast('กรุณาเลือกไฟล์', 'warn'); return; }
+        if (!(await dlg.confirm(b.textContent + ' ' + ids.length + ' ไฟล์?', '', { danger: b.dataset.o === 'ORPHAN_DISCARD' }))) return;
+        busy(b, async () => { try { const r = await api('PHOTO_MAINTENANCE_RUN', { mode: b.dataset.o, fileIds: ids }, { timeout: 330000 }); toast('สำเร็จ ' + r.done.length + ' ไฟล์' + (r.refused.length ? ' • ปฏิเสธ ' + r.refused.length + ': ' + r.refused.map(x => x.reason).join(', ') : ''), r.refused.length ? 'warn' : 'ok'); load(true); } catch (e) { showErr(e); } });
+      });
+    } catch (e) { if (seq !== S.pageSeq) return; body.innerHTML = '<div class="card">' + errHtml(e) + '</div>'; $('[data-retry]', body).onclick = () => load(scan); }
+  };
+  load(false);
 }
 
 /* =====================================================================
