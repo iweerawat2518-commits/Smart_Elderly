@@ -732,7 +732,7 @@ function listView(cfg) {
       if (cfg.after) cfg.after(res, rows);
     } catch (e) {
       if (seq !== S.pageSeq) return;
-      host.innerHTML = errHtml(e); const rb = $('[data-retry]', host); if (rb) rb.onclick = () => load();
+      host.innerHTML = errHtml(e) + (cfg.err ? cfg.err(e) : ''); const rb = $('[data-retry]', host); if (rb) rb.onclick = () => load();
     }
   }
   load(1);
@@ -1632,15 +1632,127 @@ const ADL_COLS = [
   { k: 'Assessor_Name', l: 'ผู้ประเมิน', f: r => esc(r.Assessor_Name) + '<div class="muted small">' + esc(L.setting[r.Assess_Setting] || '') + '</div>' },
   { k: 'Record_Status', l: 'สถานะ', f: r => r.Record_Status === 'VOIDED' ? chip('ยกเลิกแล้ว', 'mute') : '' }
 ];
+/* v1.8 หน้า ADL 3 แท็บ — แท็บแรกอ่านจากทะเบียนผู้สูงอายุเดิม (GET_ADL_WORKLIST) ไม่ใช่จากผลประเมินอย่างเดียว */
+const ADL_ST = { NEVER: 'ยังไม่เคยประเมิน', OVERDUE: 'เกินกำหนดประเมินซ้ำ', DUE_SOON: 'ใกล้ครบกำหนด (30 วัน)', CURRENT: 'ประเมินแล้วในรอบ' };
+const ADL_ST_KIND = { NEVER: 'crit', OVERDUE: 'serious', DUE_SOON: 'warn', CURRENT: 'good' };
+const ADL_SHORT = { FEEDING: 'รับประทานอาหาร', GROOMING: 'ล้างหน้า/แปรงฟัน', TRANSFER: 'ลุกนั่ง/ย้ายตัว', TOILET: 'ใช้ห้องน้ำ', MOBILITY: 'เคลื่อนที่ในบ้าน', DRESSING: 'สวมใส่เสื้อผ้า', STAIRS: 'ขึ้นลงบันได', BATHING: 'อาบน้ำ', BOWELS: 'กลั้นอุจจาระ', BLADDER: 'กลั้นปัสสาวะ' };
+const ADLW_COLS = [
+  { k: 'Name', l: 'ชื่อ-สกุล', f: r => '<b>' + esc(r.Name) + '</b><div class="muted small">' + esc(r.Elderly_ID) + (r.House_No ? ' • บ้านเลขที่ ' + esc(r.House_No) : '') + (r.Elderly_Status !== 'ACTIVE' ? ' • ' + esc(L.estatus[r.Elderly_Status] || r.Elderly_Status) : '') + '</div>' },
+  { k: 'Age', l: 'อายุ', num: 1, f: r => r.Age === null || r.Age === undefined ? '–' : esc(r.Age) + ' ปี' },
+  { k: 'Village_No', l: 'หมู่บ้าน / หมู่ที่', f: r => r.Village_No ? 'หมู่ที่ ' + esc(r.Village_No) + (r.Village_Name && r.Village_Name !== 'หมู่ที่ ' + r.Village_No ? '<div class="muted small">' + esc(r.Village_Name) + '</div>' : '') : '–' },
+  { k: 'Volunteer_Name', l: 'อสม. ผู้รับผิดชอบ', f: r => r.Volunteer_Name ? esc(r.Volunteer_Name) : chip('ยังไม่มอบหมาย', 'mute') },
+  { k: 'Last_ADL_Date', l: 'ประเมินล่าสุด', f: r => r.Last_ADL_Date ? thDate(r.Last_ADL_Date) + '<div>' + adlChip(r.Last_ADL_Level, r.Last_ADL_Score) + '</div>' : '<span class="muted">–</span>' },
+  { k: 'ADL_Status', l: 'สถานะ', f: r => chip(ADL_ST[r.ADL_Status] || r.ADL_Status, ADL_ST_KIND[r.ADL_Status] || 'mute') + (r.Next_Due_Date ? '<div class="muted small">ครบกำหนด ' + thDate(r.Next_Due_Date) + '</div>' : '') + (r.ADL_Count ? '<div class="muted small">ประเมินแล้ว ' + r.ADL_Count + ' ครั้ง</div>' : '') }
+];
+/** สถานะการเชื่อมต่อจริง (ไม่ใช้ข้อมูลจำลอง): ช่องทาง + เวอร์ชัน Backend ที่ตอบกลับ */
+function adlConnInfo() {
+  const v = (S.boot && S.boot.app && S.boot.app.version) || '?';
+  const how = IN_GAS ? 'เชื่อมต่อผ่าน Google Apps Script โดยตรง' : location.protocol === 'file:' ? 'เปิดจากไฟล์ในเครื่อง (file://) → Web App URL' : 'เชื่อมต่อผ่าน Web App URL';
+  return how + ' • Backend v' + v;
+}
+/** คำแนะนำแก้ไขตามรหัสข้อผิดพลาดจริงจาก Backend/เครือข่าย */
+function adlErrHint(e) {
+  const v = (S.boot && S.boot.app && S.boot.app.version) || '?';
+  const m = {
+    UNKNOWN_ACTION: 'Backend ที่ Deploy อยู่ (v' + v + ') ยังไม่รองรับหน้า ADL ฉบับซ่อม — ผู้ดูแลระบบต้องวาง Code.gs v1.8.0 แล้วกด Deploy › Manage deployments › Edit › Version: New version (ใช้ URL เดิม) จากนั้นรัน SetupSheet',
+    NO_CONFIG: 'ยังไม่ได้ตั้งค่า CONFIG.GAS_API_URL ใน index.html',
+    NETWORK: 'ติดต่อ Backend ไม่ได้ — ตรวจอินเทอร์เน็ต, ค่า GAS_API_URL ใน index.html (ต้องลงท้าย /exec) และการ Deploy ต้องตั้ง Execute as: Me / Who has access: Anyone',
+    TIMEOUT: 'Backend ตอบช้าเกินกำหนด — ลองใหม่อีกครั้ง หากเกิดซ้ำให้ตรวจ Executions ใน Apps Script',
+    BAD_RESPONSE: 'Backend ตอบกลับไม่ใช่ JSON — มักเกิดจาก URL ไม่ใช่ /exec หรือ Deploy ไม่ได้ตั้ง Who has access: Anyone',
+    SETUP_REQUIRED: 'ผู้ดูแลระบบต้องรันฟังก์ชัน SetupSheet() ใน Apps Script',
+    SCHEMA_OUTDATED: 'โครงสร้างชีตยังไม่อัปเดต — ผู้ดูแลระบบต้องรัน SetupSheet() ใน Apps Script',
+    FORBIDDEN: 'บัญชีนี้ไม่มีสิทธิ์ดูข้อมูลส่วนนี้ — ติดต่อผู้ดูแลระบบเพื่อตรวจบทบาท/สิทธิ์'
+  };
+  return '<div class="' + (m[e && e.code] ? 'warn-box' : 'muted small') + ' mt">' + (m[e && e.code] ? '<b>วิธีแก้ไข:</b> ' + esc(m[e.code]) + ' ' : '') + '<span class="muted small">(รหัส ' + esc(e && e.code || '-') + ' • ' + esc(adlConnInfo()) + ')</span></div>';
+}
+/** สรุปสถานะ + เหตุผลเมื่อรายการว่าง (ไม่สร้างการมอบหมายหรือรายชื่ออัตโนมัติ) */
+function adlWorkTop(res, W) {
+  const d = res.diag || {}; const s = res.summary || {}; const msg = [];
+  if (d.role === 'VOLUNTEER' && !d.volunteerLinked) msg.push(['บัญชีนี้ยังไม่ได้ผูกกับรายชื่อ อสม. (Volunteer_ID ว่าง) จึงมองไม่เห็นผู้สูงอายุที่มอบหมาย', 'ผู้ดูแลระบบ: เมนู “ผู้ใช้และสิทธิ์” › แก้ไขบัญชีนี้ › เลือก อสม. ให้ตรงกับผู้ใช้']);
+  else if (d.role === 'VOLUNTEER' && d.assignedCount === 0) msg.push(['ยังไม่มีผู้สูงอายุที่มอบหมายให้ อสม. ท่านนี้ (การมอบหมายสถานะใช้งาน = 0 ราย)', 'เจ้าหน้าที่/ผู้ดูแลระบบ: เมนู “อสม.” หรือ “ทะเบียนผู้สูงอายุ” › มอบหมายผู้สูงอายุจากทะเบียนเดิมให้ อสม. คนนี้ — ระบบไม่สร้างการมอบหมายให้อัตโนมัติ']);
+  if (d.villageScope && !d.villageScope.length) msg.push(['บัญชีนี้ยังไม่ได้กำหนดหมู่บ้านที่รับผิดชอบ (Village_Scope)', 'ผู้ดูแลระบบ: เมนู “ผู้ใช้และสิทธิ์” › แก้ไข › กำหนดหมู่บ้านที่รับผิดชอบ']);
+  if (!msg.length && d.registryCount === 0) msg.push(['ทะเบียนผู้สูงอายุในฐานข้อมูลยังว่าง', 'นำเข้าทะเบียนเดิมที่เมนู “นำเข้าข้อมูล” — หน้า ADL ไม่สร้างรายชื่อขึ้นเอง']);
+  else if (!msg.length && d.scopeCount === 0) msg.push(['ไม่มีผู้สูงอายุในขอบเขตสิทธิ์ของบัญชีนี้ (ทะเบียนทั้งหมด ' + d.registryCount + ' ราย)', 'ตรวจหมู่บ้านที่รับผิดชอบ/การมอบหมายของบัญชีนี้กับผู้ดูแลระบบ']);
+  const filtered = ['q', 'villageId', 'volunteerId', 'status', 'level'].some(k => W[k]);
+  return (msg.length ? '<div class="warn-box" style="margin:0 12px 10px">' + msg.map(m => '<div><b>' + esc(m[0]) + '</b><div class="small">วิธีแก้ไข: ' + esc(m[1]) + '</div></div>').join('<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">') + '</div>' : '') +
+    '<div class="btns" style="padding:0 12px 10px;flex-wrap:wrap">' + Object.keys(ADL_ST).map(k => '<button class="btn sm ' + (W.status === k ? '' : 'sec') + '" data-ast="' + k + '">' + esc(ADL_ST[k]) + ' <b>' + (s[k] || 0) + '</b></button>').join('') +
+    '<span class="muted small" style="align-self:center">ผู้สูงอายุในขอบเขต ' + (d.activeCount || 0) + ' ราย • รอบประเมิน ' + (d.cycleMonths || 12) + ' เดือน' + (filtered ? ' • <a href="#" data-aclr>ล้างตัวกรอง</a>' : '') + '</span></div>';
+}
 ROUTES.adl = { title: 'ประเมิน ADL', render: renderAdl };
-function renderAdl(host) {
-  const F = { q: '', villageId: '', level: '', dateFrom: '', dateTo: '' };
-  const fb = filterBar([{ k: 'q', l: 'ค้นหา', type: 'search', ph: 'ชื่อ / รหัส', w: 'w-lg' }, { k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }, { k: 'level', l: 'แปลผล', type: 'select', opts: mapOpts(L.adl, 'ทั้งหมด') }, { k: 'dateFrom', l: 'ตั้งแต่', type: 'date' }, { k: 'dateTo', l: 'ถึง', type: 'date' }], F, () => lv.reload(1));
-  host.innerHTML = pageHead('ประเมินกิจวัตรประจำวัน (Barthel ADL)', 'แบบประเมิน ' + statusChipTool('ADL_BARTHEL') + ' • ผลแต่ละครั้งเก็บเป็นประวัติ ไม่เขียนทับ', can('adl.create') ? '<button class="btn" id="newAdl">' + ic('plus', 16) + ' ประเมินใหม่</button>' : '') +
-    toolGate('ADL_BARTHEL', 'แบบประเมิน ADL') + '<div class="card"><div class="card-b">' + fb.html + '</div><div id="aList"></div></div>';
-  fb.bind(host);
-  const lv = listView({ host: $('#aList'), action: 'GET_ADL', params: () => F, cols: ADL_COLS, rowClick: r => openAdlDetail(r.ADL_ID, () => lv.reload()), empty: 'ยังไม่มีผลประเมิน ADL' });
-  const nb = $('#newAdl'); if (nb) nb.onclick = () => openAdlForm(null, () => lv.reload());
+function renderAdl(host, param) {
+  let tab = param ? 'hist' : (S.adlTab || 'work'); let histId = param || S.adlHistId || '';
+  const W = { q: '', villageId: '', volunteerId: '', status: '', level: '', sort: 'priority' };
+  const F = { q: '', villageId: '', level: '', dateFrom: '', dateTo: '', sort: '' };
+  host.innerHTML = pageHead('ประเมินกิจวัตรประจำวัน (Barthel ADL)', 'แบบประเมิน ' + statusChipTool('ADL_BARTHEL') + ' • ผลแต่ละครั้งเก็บเป็นประวัติ ไม่เขียนทับ • <span data-conn>' + esc(adlConnInfo()) + '</span>', can('adl.create') ? '<button class="btn" id="newAdl">' + ic('plus', 16) + ' ประเมินใหม่</button>' : '') +
+    toolGate('ADL_BARTHEL', 'แบบประเมิน ADL') +
+    '<div class="tabs" role="tablist"><button role="tab" data-at="work">รายชื่อผู้สูงอายุรอประเมิน</button><button role="tab" data-at="res">ผลการประเมิน ADL</button><button role="tab" data-at="hist">ประวัติการประเมิน</button></div><div id="adlBody"></div>';
+  const body = $('#adlBody'); let reload = () => { };
+  const go = t => { tab = t; S.adlTab = t; S.pageSeq++; $$('[data-at]', host).forEach(b => { const on = b.dataset.at === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); ({ work: drawWork, res: drawRes, hist: drawHist })[t](); };
+  $$('[data-at]', host).forEach(b => b.onclick = () => go(b.dataset.at));
+  const start = r => openAdlForm({ Elderly_ID: r.Elderly_ID, Name: r.Name }, () => reload());
+  const showHist = id => { histId = id; S.adlHistId = id; go('hist'); };
+  const nb = $('#newAdl'); if (nb) nb.onclick = () => openAdlForm(null, () => reload());
+
+  function drawWork() {
+    const vol = S.user && S.user.Role === 'VOLUNTEER';
+    const fields = [{ k: 'q', l: 'ค้นหา', type: 'search', ph: 'ชื่อ / รหัส / บ้านเลขที่', w: 'w-lg' }, { k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }]
+      .concat(vol ? [] : [{ k: 'volunteerId', l: 'อสม. ผู้รับผิดชอบ', type: 'select', opts: volunteerOpts(true).concat([{ v: 'NONE', l: '— ยังไม่มอบหมาย —' }]) }])
+      .concat([{ k: 'status', l: 'สถานะการประเมิน', type: 'select', opts: mapOpts(ADL_ST, 'ทั้งหมด') }, { k: 'level', l: 'ผลล่าสุด', type: 'select', opts: mapOpts(L.adl, 'ทั้งหมด') },
+        { k: 'sort', l: 'เรียงตาม', type: 'select', opts: [{ v: 'priority', l: 'ต้องประเมินก่อน' }, { v: 'name', l: 'ชื่อ' }, { v: 'village', l: 'หมู่ที่' }, { v: 'last_desc', l: 'ประเมินล่าสุดก่อน' }, { v: 'last_asc', l: 'ประเมินนานที่สุดก่อน' }] }]);
+    const fb = filterBar(fields, W, () => lv.reload(1));
+    body.innerHTML = '<div class="card"><div class="card-b">' + fb.html + '</div><div id="awList"></div></div>'; fb.bind(body);
+    const lv = listView({ host: $('#awList'), action: 'GET_ADL_WORKLIST', params: () => W, cols: ADLW_COLS,
+      actions: [{ a: 'start', l: 'เริ่มประเมิน', icon: 'adl', kind: '', show: r => r.Can_Assess }, { a: 'hist', l: 'ประวัติ', show: r => r.ADL_Count > 0 }],
+      handlers: { start: start, hist: r => showHist(r.Elderly_ID) }, rowClick: r => r.ADL_Count ? showHist(r.Elderly_ID) : r.Can_Assess ? start(r) : null,
+      top: res => adlWorkTop(res, W), err: adlErrHint, empty: 'ไม่พบผู้สูงอายุตามเงื่อนไข',
+      after: () => {
+        $$('[data-ast]', body).forEach(b => b.onclick = () => { W.status = W.status === b.dataset.ast ? '' : b.dataset.ast; const sel = $('[name="status"]', body); if (sel) sel.value = W.status; lv.reload(1); });
+        const cl = $('[data-aclr]', body); if (cl) cl.onclick = e => { e.preventDefault(); ['q', 'villageId', 'volunteerId', 'status', 'level'].forEach(k => { W[k] = ''; const el = $('[name="' + k + '"]', body); if (el) el.value = ''; }); lv.reload(1); };
+      } });
+    reload = () => lv.reload();
+  }
+  function drawRes() {
+    const rng = () => { const el = $('[data-rng]', body); if (el) el.textContent = F.dateFrom || F.dateTo ? 'ช่วงวันที่ประเมิน (พ.ศ.): ' + (F.dateFrom ? thDate(F.dateFrom) : 'ไม่กำหนด') + ' – ' + (F.dateTo ? thDate(F.dateTo) : 'ไม่กำหนด') : 'ไม่กำหนดช่วงวันที่ = แสดงผลประเมินทั้งหมดที่มีสิทธิ์เห็น'; };
+    const fb = filterBar([{ k: 'q', l: 'ค้นหา', type: 'search', ph: 'ชื่อ / รหัส', w: 'w-lg' }, { k: 'villageId', l: 'หมู่บ้าน', type: 'select', opts: villageOpts(true) }, { k: 'level', l: 'แปลผล', type: 'select', opts: mapOpts(L.adl, 'ทั้งหมด') },
+      { k: 'dateFrom', l: 'ประเมินตั้งแต่', type: 'date' }, { k: 'dateTo', l: 'ถึง', type: 'date' },
+      { k: 'sort', l: 'เรียงตาม', type: 'select', opts: [{ v: '', l: 'วันที่ล่าสุดก่อน' }, { v: 'date_asc', l: 'วันที่เก่าสุดก่อน' }, { v: 'score_asc', l: 'คะแนนน้อยไปมาก' }, { v: 'score_desc', l: 'คะแนนมากไปน้อย' }, { v: 'name', l: 'ชื่อ' }] }], F, () => { rng(); lv.reload(1); });
+    body.innerHTML = '<div class="card"><div class="card-b">' + fb.html + '<div class="muted small" data-rng></div></div><div id="arList"></div></div>'; fb.bind(body); rng();
+    const lv = listView({ host: $('#arList'), action: 'GET_ADL', params: () => F, cols: ADL_COLS, err: adlErrHint,
+      actions: [{ a: 'detail', l: 'รายละเอียด' }, { a: 'hist', l: 'ประวัติ' }], handlers: { detail: r => openAdlDetail(r.ADL_ID, () => lv.reload()), hist: r => showHist(r.Elderly_ID) },
+      rowClick: r => openAdlDetail(r.ADL_ID, () => lv.reload()), empty: 'ยังไม่มีผลประเมิน ADL ตามเงื่อนไข — เริ่มประเมินได้ที่แท็บ “รายชื่อผู้สูงอายุรอประเมิน”' });
+    reload = () => lv.reload();
+  }
+  function drawHist() {
+    let voided = false;
+    body.innerHTML = '<div class="card"><div class="card-b"><div class="grid g2" data-hp>' + fieldHtml({ k: 'Elderly_ID', l: 'เลือกผู้สูงอายุ (ค้นจากทะเบียนในขอบเขตสิทธิ์)', type: 'elderly' }, histId) +
+      '<div class="field"><label>&nbsp;</label><label class="opt" style="align-self:flex-start"><input type="checkbox" data-hv> แสดงรายการที่ยกเลิกแล้วด้วย</label></div></div></div><div id="ahBody"></div></div>';
+    bindPickers(body, e => { if (e) { histId = e.Elderly_ID; S.adlHistId = histId; load(); } });
+    $('[data-hv]', body).onchange = ev => { voided = ev.target.checked; ev.target.closest('.opt').classList.toggle('on', voided); load(); };
+    const load = async () => {
+      const box = $('#ahBody'); if (!box) return;
+      if (!histId) { box.innerHTML = '<div class="empty">' + ic('adl', 36) + '<div>เลือกผู้สูงอายุเพื่อดูประวัติการประเมิน ADL ทุกครั้ง<br><span class="muted small">หรือกด “ประวัติ” จากแท็บรายชื่อ/ผลการประเมิน</span></div></div>'; return; }
+      box.innerHTML = skeleton(5); const seq = S.pageSeq;
+      try {
+        const d = await api('GET_ADL_HISTORY', { Elderly_ID: histId, includeVoided: voided });
+        if (seq !== S.pageSeq || !box.isConnected) return;
+        const e = d.elderly, def = d.definition, it = d.items; const pk = $('[data-picker]', body); if (pk) pk.value = e.Name + ' (' + e.Elderly_ID + ')';
+        const act = it.filter(x => x.Record_Status === 'ACTIVE'); const last = act[0], first = act[act.length - 1];
+        const cols = [{ k: 'Assess_Date', l: 'วันที่ประเมิน', f: r => '<b>' + thDate(r.Assess_Date) + '</b><div class="muted small">' + esc(L.setting[r.Assess_Setting] || '') + '</div>' + (r.Record_Status === 'VOIDED' ? chip('ยกเลิกแล้ว', 'mute') : '') }]
+          .concat(def.items.map(x => ({ k: 's_' + x.code, l: x.no + '. ' + (ADL_SHORT[x.code] || x.text), num: 1, f: r => r.scores[x.code] === undefined ? '–' : '<b>' + esc(r.scores[x.code]) + '</b><span class="muted small">/' + x.max + '</span>' })))
+          .concat([{ k: 'Total_Score', l: 'คะแนนรวม', num: 1, f: r => '<b>' + esc(r.Total_Score) + '</b>/20' },
+            { k: 'Result_Level', l: 'การแปลผล', f: r => adlChip(r.Result_Level) + (r.Score_Change === 'DOWN' ? ' ' + chip('ลดลง', 'crit', 'alert') : r.Score_Change === 'UP' ? ' ' + chip('เพิ่มขึ้น', 'good') : '') },
+            { k: 'Assessor_Name', l: 'ผู้ประเมิน', f: r => esc(r.Assessor_Name) + '<div class="muted small">บันทึก ' + thDateTime(r.Created_At) + '</div>' }]);
+        box.innerHTML = '<div class="card-b"><dl class="kv"><dt>ผู้สูงอายุ</dt><dd><b>' + esc(e.Name) + '</b> (' + esc(e.Elderly_ID) + ') อายุ ' + nz(e.Age) + ' ปี • หมู่ที่ ' + nz(e.Village_No) + ' • อสม. ' + (e.Volunteer_Name ? esc(e.Volunteer_Name) : '<span class="muted">ยังไม่มอบหมาย</span>') + '</dd>' +
+          '<dt>ประเมินแล้ว</dt><dd>' + act.length + ' ครั้ง' + (last ? ' • ล่าสุด ' + thDate(last.Assess_Date) + ' ' + adlChip(last.Result_Level, last.Total_Score) + (first !== last ? ' • ครั้งแรก ' + thDate(first.Assess_Date) + ' (' + first.Total_Score + ' คะแนน)' : '') : '') + '</dd></dl>' +
+          (d.canAssess ? '<button class="btn mt" data-re>' + ic('adl', 15) + (act.length ? ' ประเมินซ้ำ (บันทึกเป็นครั้งใหม่)' : ' เริ่มประเมิน') + '</button>' : '') + '</div>' +
+          tableHtml(cols, it, { actions: [{ a: 'detail', l: 'รายละเอียด' }], rowClick: true, empty: 'ยังไม่มีประวัติการประเมิน ADL ของผู้สูงอายุรายนี้' });
+        bindTable(box, it, { detail: r => openAdlDetail(r.ADL_ID, load) }, r => openAdlDetail(r.ADL_ID, load));
+        const re = $('[data-re]', box); if (re) re.onclick = () => openAdlForm({ Elderly_ID: e.Elderly_ID, Name: e.Name }, load);
+      } catch (er) { if (seq !== S.pageSeq) return; box.innerHTML = errHtml(er) + adlErrHint(er); const rb = $('[data-retry]', box); if (rb) rb.onclick = load; }
+    };
+    reload = load; load();
+  }
+  go(tab);
 }
 function adlInterp(def, total) { const it = def.interpretation.find(x => total >= x.min && total <= x.max) || {}; const g = (def.bgsGroups || []).find(x => total >= x.min && total <= x.max) || {}; return { level: it.level, label: it.label, group: g.label }; }
 function openAdlForm(E, done) {
@@ -1649,11 +1761,12 @@ function openAdlForm(E, done) {
   const head = [{ k: 'Elderly_ID', l: 'ผู้สูงอายุ', type: 'elderly', req: true, display: E ? E.Name + ' (' + E.Elderly_ID + ')' : '', readonly: !!E }, { k: 'Assess_Date', l: 'วันที่ประเมิน', type: 'date', req: true, max: today() }, { k: 'Assess_Setting', l: 'สถานที่ประเมิน', type: 'select', opts: mapOpts(L.setting, '— เลือก —'), req: true }, { k: 'Assessor_Name', l: 'ผู้ประเมิน', req: true }];
   const body = toolGate('ADL_BARTHEL', 'แบบประเมิน ADL') + '<div class="crit-box hidden mb" data-gerr></div><div class="grid g2 mb" data-head>' + head.map(f => fieldHtml(f, { Elderly_ID: E ? E.Elderly_ID : '', Assess_Date: today(), Assessor_Name: S.user.Full_Name, Assess_Setting: '' }[f.k])).join('') + '</div>' + pendingBox(def) +
     def.items.map(it => '<div class="adl-item" data-item="' + it.code + '"><div class="no">' + it.no + '</div><div><div class="qt"><b>' + esc(it.text) + '</b> <span class="muted small">(เต็ม ' + it.max + ')</span></div><div class="adl-opts mt" role="radiogroup">' + it.options.map(o => '<label class="opt"><input type="radio" name="a_' + it.code + '" value="' + o.v + '"> ' + esc(o.l) + '<span class="sc">' + o.v + '</span></label>').join('') + '</div><div class="ferr"></div></div></div>').join('') +
+    '<div class="note-box mt small"><b>เกณฑ์แปลผล (คะแนนเต็ม ' + def.maxTotal + '):</b> ' + def.interpretation.map(x => x.min + '–' + x.max + ' = ' + esc(x.label)).join(' • ') + '<div class="muted">ระบบรวมคะแนนและแปลผลให้อัตโนมัติจากตัวเลือกมาตรฐานของแต่ละข้อ — ผู้ประเมินกำหนดคะแนนเองไม่ได้ และผลยืนยันคำนวณซ้ำที่เซิร์ฟเวอร์เมื่อบันทึก</div></div>' +
     '<div class="mt">' + fieldHtml({ k: 'Note', l: 'หมายเหตุ', type: 'textarea' }, '') + '</div>';
   const m = openModal({ title: 'แบบประเมิน Barthel ADL', size: 'lg', sticky: true, noFocus: !!E, body: '<form novalidate>' + body + '</form><div class="sticky-sum" data-sum></div>', footer: '<button class="btn sec" data-c>ยกเลิก</button><button class="btn" data-s' + (t.status === 'APPROVED' ? '' : ' disabled') + '>' + ic('check', 16) + ' บันทึกผลประเมิน</button>' });
   const form = $('form', m.el); bindChecks(form); bindPickers(form);
   const calc = () => { const sc = {}; let tot = 0, n = 0; def.items.forEach(it => { const r = $('input[name="a_' + it.code + '"]:checked', form); if (r) { sc[it.code] = +r.value; tot += +r.value; n++; } }); return { scores: sc, total: tot, n: n }; };
-  const refresh = () => { const c = calc(); const ip = c.n === def.items.length ? adlInterp(def, c.total) : null; $('[data-sum]', m.el).innerHTML = '<b>ตอบแล้ว ' + c.n + '/' + def.items.length + ' ข้อ</b> <span>คะแนนรวม <b style="font-size:20px">' + c.total + '</b>/' + def.maxTotal + '</span>' + (ip ? adlChip(ip.level) + ' <span class="muted small">' + esc(ip.group || '') + '</span>' : '<span class="muted small">ตอบครบ 10 ข้อเพื่อแปลผล</span>'); };
+  const refresh = () => { const c = calc(); const ip = c.n === def.items.length ? adlInterp(def, c.total) : null; $('[data-sum]', m.el).innerHTML = '<b>ตอบแล้ว ' + c.n + '/' + def.items.length + ' ข้อ</b> <span>คะแนนรวม <b style="font-size:20px">' + c.total + '</b>/' + def.maxTotal + '</span>' + (ip ? adlChip(ip.level) + ' <span data-interp>' + esc(ip.label || '') + '</span> <span class="muted small">' + esc(ip.group || '') + '</span>' : '<span class="muted small">ตอบครบ 10 ข้อเพื่อแปลผล</span>'); };
   form.addEventListener('change', refresh); refresh();
   $('[data-c]', m.el).onclick = async () => { if (calc().n && !(await dlg.confirm('ยกเลิกการประเมิน?', 'คะแนนที่เลือกไว้จะไม่ถูกบันทึก', { danger: true, ok: 'ยกเลิกการประเมิน' }))) return; m.close(); };
   $('[data-s]', m.el).onclick = () => busy($('[data-s]', m.el), async () => {
